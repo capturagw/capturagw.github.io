@@ -4838,6 +4838,7 @@ function openDetail(id) {
           <span class="hist-tipo">${esc(h.tipo)}</span>
           ${h.de || h.para ? `<span class="hist-mudou">${esc(h.de || '—')} <b>→</b> ${esc(h.para || '—')}</span>` : ''}
           ${h.nome ? `<span class="hist-quem">por ${esc(h.nome)}</span>` : ''}
+          ${h.retroativo ? `<span class="hist-quem">registro reconstruído da cadência — a data é a do toque, a hora é aproximada</span>` : ''}
         </div>
         <span class="hist-when">${fmtDataHora(h.quando)}</span>
       </div>`).join('')
