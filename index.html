@@ -3215,6 +3215,30 @@ function logEvento(l, tipo, mudanca){
   return ev;
 }
 
+/**
+ * Registra um TOQUE de cadência: evento no histórico, data da última interação
+ * e, se o lead ainda estava em "Novo Lead", promoção para "Contatado".
+ *
+ * Marcar um toque da cadência É um contato. Até 30/11/2026 marcar o toque só
+ * virava o ✓ na tela: não gravava evento nenhum e não mexia no status, então a
+ * empresa aparecia "com a atividade concluída" e com o histórico vazio — foi o
+ * que a Lara reportou depois de uma semana inteira de cadência da carteira.
+ * A cadência dos PARCEIROS já fazia a promoção de status; a dos leads não.
+ */
+function registrarToqueContato(l, rotulo) {
+  logEvento(l, rotulo, { campo: 'contato' });
+  l.ultima_interacao = hojeStr();
+  if (l.status === 'Novo Lead') {
+    const de = l.status;
+    l.status = 'Contatado';
+    // campo 'status' é o que o "Tempo médio em cada etapa" lê — sem ele o
+    // toque entraria no histórico mas ficaria de fora das métricas.
+    logEvento(l, 'Status', { campo: 'status', de, para: l.status });
+    return true;
+  }
+  return false;
+}
+
 /** Rótulos dos campos que passam pelo registro de eventos. */
 const EV_CAMPOS = { etapa:'Etapa', subetapa:'Substatus', plano:'Plano',
                     dono:'Responsável', status:'Status' };
@@ -3797,16 +3821,46 @@ function toggleCadScript(idx) {
 }
 
 async function marcarToque(idx) {
+  if (!podeEditar(true)) return;
   const l = leads.find(x => x.id === currentLeadId);
   if (!l || !l.cadencia) return;
   const p = l.cadencia.passos[idx];
+  const t = cadTemplate(l)[idx] || {};
+
+  // Volta tudo se a nuvem recusar: o ✓ na tela sem a linha no banco foi
+  // exatamente o que fez a cadência de uma semana sumir do acompanhamento.
+  const antes = {
+    cadencia: JSON.parse(JSON.stringify(l.cadencia)),
+    historico: (l.historico || []).slice(),
+    status: l.status,
+    ultima: l.ultima_interacao
+  };
+
   p.feito = !p.feito;
   p.quando = p.feito ? hojeStr() : '';
-  if (p.feito) l.ultima_interacao = hojeStr();
+  let virouContatado = false;
+  if (p.feito) {
+    virouContatado = registrarToqueContato(l, 'Cadência: ' + (t.tipo || 'toque ' + (idx + 1)));
+  } else {
+    // Desmarcar também é fato: sem isso o histórico mostraria um toque que
+    // não aconteceu mais, e ninguém saberia que foi desfeito nem por quem.
+    logEvento(l, 'Cadência desmarcada: ' + (t.tipo || 'toque ' + (idx + 1)), { campo: 'contato' });
+  }
+
   save();
-  if (sb && window.CAPTURA.user) await pushLead(l);
+  if (sb && window.CAPTURA.user) {
+    const ok = await pushLead(l);
+    if (!ok) {
+      l.cadencia = antes.cadencia; l.historico = antes.historico;
+      l.status = antes.status; l.ultima_interacao = antes.ultima;
+      save(); renderCadenciaModal(); renderLeads();
+      return;
+    }
+  }
+  if (virouContatado) showToast('✓ Toque registrado — lead passou para Contatado');
   renderCadenciaModal();
   renderLeads();
+  renderFecomercio();
 }
 
 function renderCadenciaModal() {
@@ -3856,11 +3910,17 @@ function renderCadenciaModal() {
 }
 
 async function iniciarCadenciaModal() {
+  if (!podeEditar(true)) return;
   const l = leads.find(x => x.id === currentLeadId);
   if (!l) return;
+  const antes = { cadencia: l.cadencia, historico: (l.historico || []).slice() };
   iniciarCadencia(l, false);
+  logEvento(l, 'Cadência iniciada', { campo: 'contato' });
   save();
-  if (sb && window.CAPTURA.user) await pushLead(l);
+  if (sb && window.CAPTURA.user) {
+    const ok = await pushLead(l);
+    if (!ok) { l.cadencia = antes.cadencia; l.historico = antes.historico; save(); return; }
+  }
   renderCadenciaModal();
   renderLeads();
   showToast('Cadência iniciada');
@@ -8233,26 +8293,42 @@ async function marcarSlaFec(id, chave) {
   const m = FEC_SLA.find(x => x.chave === chave); if (!m) return;
   l.onboarding = Object.assign({}, l.onboarding);
   l.onboarding.sla = Object.assign({}, l.onboarding.sla);
+  const antes = {
+    onboarding: JSON.parse(JSON.stringify(l.onboarding)),
+    historico: (l.historico || []).slice(),
+    status: l.status,
+    ultima: l.ultima_interacao
+  };
   const jaTinha = !!l.onboarding.sla[chave];
+  let virouContatado = false;
   if (jaTinha) {
     delete l.onboarding.sla[chave];
+    logEvento(l, 'Cadência desmarcada: ' + m.rotulo, { campo: 'contato' });
   } else {
     l.onboarding.sla[chave] = agoraISO();
-    logEvento(l, 'Cadência: ' + m.rotulo);
+    virouContatado = registrarToqueContato(l, 'Cadência: ' + m.rotulo);
   }
   try {
     if (sb) {
-      const { error } = await sb.from('leads')
-        .update({ onboarding: l.onboarding, historico: l.historico }).eq('id', id);
-      if (error) throw error;
+      // .select('id') é o que denuncia a recusa: sem ele o PostgREST responde
+      // 200 com zero linhas e a tela mostra um ✓ que nunca foi gravado.
+      const { data, error } = await sb.from('leads')
+        .update({ onboarding: l.onboarding, historico: l.historico,
+                  status: l.status, ultima_interacao: l.ultima_interacao })
+        .eq('id', id).select('id');
+      if (error || !data || !data.length) throw (error || new Error('sem permissão'));
     }
     save();
     if (!jaTinha) {
-      showToast('✓ ' + m.rotulo + ' registrado');
+      showToast(virouContatado ? '✓ ' + m.rotulo + ' registrado — lead passou para Contatado'
+                               : '✓ ' + m.rotulo + ' registrado');
       if (chave === 'concluido') launchConfetti();
     } else showToast(m.rotulo + ' desmarcado');
   } catch (e) {
     console.warn(e);
+    l.onboarding = antes.onboarding; l.historico = antes.historico;
+    l.status = antes.status; l.ultima_interacao = antes.ultima;
+    save();
     showToast('Não foi possível salvar na nuvem — recarregue e tente de novo');
   }
   renderFecomercio(); renderGestao();
