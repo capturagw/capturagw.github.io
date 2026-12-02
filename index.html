@@ -1574,6 +1574,155 @@
     body::before, body::after, .kpi-card, .btn-primary::after { animation: none !important; }
     * { scroll-behavior: auto !important; }
   }
+
+  /* ══ CALENDÁRIO DE MARKETING ══════════════════════════════════════════════
+     Mesmo modelo do calendário da AGTU: passo de mês, três visões
+     (calendário, peças, visão do mês) e filtro por responsável. A aparência
+     é a do Captura — Outfit, coral, nada de emoji.
+
+     As cores de ETAPA são a rampa coral ORDINAL já validada em 24/11: topo →
+     pós é uma escala, não um conjunto de categorias, então usa um matiz só
+     escurecendo. O marco técnico fica no cinza neutro de propósito: não é
+     etapa de funil, e colorir ele gastaria um canal de identidade para dizer
+     uma coisa que o tracejado da borda já diz. */
+  /* A casca v2 põe o recuo da lateral no body e deixa cada tela cuidar do
+     respiro à direita — não existe contêiner com padding para herdar. Esta
+     tela dá o seu, e zera o do .kpi-bar aqui dentro para não somar 28+28. */
+  #appview-marketing { --topo:#f2a399; --meio:#e88a7c; --fundo:#dd6354; --pos:#ad3726; --tec:#8a877f;
+    padding:20px 28px 30px; }
+  #appview-marketing .kpi-bar { padding-left:0; padding-right:0; }
+  @media (max-width:900px) { #appview-marketing { padding:16px 14px 24px; } }
+
+  .cal-barra { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .cal-passo { display:flex; align-items:center; gap:4px; background:var(--white); border:1px solid var(--border);
+    border-radius:10px; padding:3px; box-shadow:var(--shadow-sm); }
+  .cal-passo button { background:none; border:none; cursor:pointer; color:var(--text2); font-size:17px; line-height:1;
+    width:30px; height:30px; border-radius:7px; transition:all .15s; }
+  .cal-passo button:hover:not(:disabled) { background:var(--surface2); color:var(--text); }
+  .cal-passo button:disabled { opacity:.3; cursor:default; }
+  .cal-passo .mes { font-family:'Outfit',sans-serif; font-weight:700; font-size:15px; letter-spacing:-.01em;
+    min-width:152px; text-align:center; }
+  .cal-hoje { background:var(--surface2); border:1px solid var(--border); color:var(--text2); cursor:pointer;
+    border-radius:9px; padding:7px 13px; font-size:13px; font-weight:600; font-family:'Outfit',sans-serif; transition:all .15s; }
+  .cal-hoje:hover { background:var(--border); color:var(--text); }
+
+  /* filtros */
+  .cal-filtros { display:flex; flex-direction:column; gap:9px; margin-bottom:16px; }
+  .cal-fila { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .cal-fila .lbl { font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase;
+    letter-spacing:.06em; margin-right:3px; flex:0 0 auto; }
+  .cal-fila button { background:var(--white); border:1px solid var(--border); border-radius:20px; cursor:pointer;
+    padding:5px 12px; font-size:12.5px; font-weight:600; color:var(--text2); font-family:'Outfit',sans-serif;
+    display:inline-flex; align-items:center; gap:6px; transition:all .15s; }
+  .cal-fila button:hover { border-color:var(--border2); color:var(--text); }
+  .cal-fila button[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .cal-fila button .qt { font-size:11px; font-weight:700; opacity:.65; font-variant-numeric:tabular-nums; }
+
+  /* grade do mês */
+  .cal-cab { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; margin-bottom:6px; }
+  .cal-cab span { font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase;
+    letter-spacing:.07em; text-align:center; }
+  .cal-grade { display:grid; grid-template-columns:repeat(7,1fr); gap:1px; background:var(--border);
+    border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .cal-cel { background:var(--white); min-height:118px; min-width:0; padding:7px 8px 9px; display:flex;
+    flex-direction:column; gap:5px; position:relative; cursor:pointer; transition:background .12s; }
+  .cal-cel:hover { background:var(--surface2); }
+  .cal-cel.fora { background:#fdf7f6; cursor:default; }
+  .cal-cel.fora:hover { background:#fdf7f6; }
+  .cal-cel .num { font-family:'Outfit',sans-serif; font-weight:700; font-size:15px; color:var(--text3);
+    letter-spacing:-.02em; display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+  .cal-cel.tem .num { color:var(--text); }
+  .cal-cel.hoje { box-shadow:inset 0 0 0 2px var(--primary); }
+  .cal-cel.hoje .num { color:var(--primary); }
+  .cal-cel .verba { font-size:9.5px; font-weight:700; letter-spacing:.04em; color:var(--text3);
+    font-variant-numeric:tabular-nums; }
+
+  .cal-chip { display:flex; align-items:flex-start; gap:6px; font-size:11.5px; line-height:1.3; color:var(--text);
+    background:var(--surface2); border-left:3px solid var(--c); border-radius:0 6px 6px 0; padding:4px 6px 4px 5px;
+    text-align:left; width:100%; font-family:'Outfit',sans-serif; cursor:pointer; border-top:none; border-right:none;
+    border-bottom:none; transition:all .12s; }
+  .cal-chip[data-e="topo"]  { --c:var(--topo) }
+  .cal-chip[data-e="meio"]  { --c:var(--meio) }
+  .cal-chip[data-e="fundo"] { --c:var(--fundo) }
+  .cal-chip[data-e="pos"]   { --c:var(--pos) }
+  .cal-chip[data-e="tec"]   { --c:var(--tec); border-left-style:dashed; }
+  .cal-chip:hover { background:var(--c); color:#fff; }
+  .cal-chip:hover .cal-chip-dono { color:#fff; opacity:.85; }
+  .cal-chip .tx { overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; flex:1 1 auto; }
+  .cal-chip-dono { font-size:9.5px; font-weight:700; color:var(--text3); flex:0 0 auto; margin-top:1px;
+    text-transform:uppercase; letter-spacing:.04em; }
+  .cal-chip.feita .tx { text-decoration:line-through; text-decoration-color:rgba(0,0,0,.3); }
+  .cal-mais { font-size:10.5px; font-weight:700; color:var(--text3); text-align:left; background:none;
+    border:none; cursor:pointer; padding:1px 5px; font-family:'Outfit',sans-serif; }
+  .cal-mais:hover { color:var(--primary); }
+
+  .cal-legenda { display:flex; flex-wrap:wrap; gap:9px 18px; margin-top:14px; font-size:12.5px; color:var(--text2); }
+  .cal-legenda span { display:flex; align-items:center; gap:6px; }
+  .cal-legenda i { width:10px; height:10px; border-radius:3px; display:block; }
+  .cal-legenda i.tracejada { border-radius:2px; border:1.5px dashed var(--tec); background:none !important; }
+
+  /* cartões de peça */
+  .cal-pecas { display:grid; grid-template-columns:repeat(auto-fill,minmax(282px,1fr)); gap:14px; }
+  .cal-peca { background:var(--white); border:1px solid var(--border); border-top:3px solid var(--c);
+    border-radius:12px; padding:15px 16px; box-shadow:var(--shadow-sm); cursor:pointer; transition:all .15s; }
+  .cal-peca:hover { box-shadow:var(--shadow); transform:translateY(-2px); }
+  .cal-peca[data-e="topo"]  { --c:var(--topo) }
+  .cal-peca[data-e="meio"]  { --c:var(--meio) }
+  .cal-peca[data-e="fundo"] { --c:var(--fundo) }
+  .cal-peca[data-e="pos"]   { --c:var(--pos) }
+  .cal-peca[data-e="tec"]   { --c:var(--tec) }
+  .cal-peca .linha1 { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:9px; }
+  .cal-peca h4 { font-family:'Outfit',sans-serif; font-size:15.5px; font-weight:700; line-height:1.25;
+    margin:0 0 4px; letter-spacing:-.01em; }
+  .cal-peca .canal { font-size:12.5px; color:var(--text2); margin-bottom:10px; }
+  .cal-peca .gancho { font-size:13px; color:var(--text); line-height:1.45; border-left:2px solid var(--border2);
+    padding-left:9px; margin-bottom:10px; }
+  .cal-peca .pe { display:flex; justify-content:space-between; align-items:center; gap:8px;
+    border-top:1px solid var(--border); padding-top:9px; font-size:11.5px; color:var(--text3); }
+
+  .cal-selo { font-size:10.5px; font-weight:700; letter-spacing:.03em; padding:2.5px 8px; border-radius:20px;
+    border:1px solid; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  /* Estado sempre com a palavra escrita do lado da cor: no claro, âmbar e
+     coral ficam abaixo de 3:1 e a cor sozinha não sustenta o sentido. */
+  .cal-selo[data-s="planejada"] { background:#f4f2ef; border-color:#dcd8d2; color:#6b6761; }
+  .cal-selo[data-s="producao"]  { background:#fdf4e0; border-color:#fab21955; color:#8a6200; }
+  .cal-selo[data-s="aprovada"]  { background:#e7f0fb; border-color:#5b8fd055; color:#2a5f9e; }
+  .cal-selo[data-s="publicada"] { background:#e4f6e4; border-color:#0ca30c44; color:#0a7a0a; }
+  .cal-selo.data { background:var(--surface2); border-color:var(--border); color:var(--text2);
+    font-variant-numeric:tabular-nums; }
+  .cal-selo.pago { background:var(--accent-l); border-color:#f0a35c55; color:#b26316; }
+
+  .cal-cel .marca-feita { position:absolute; top:7px; right:8px; width:7px; height:7px; border-radius:50%;
+    background:#0ca30c; }
+
+  /* visão do mês */
+  .cal-visao { display:grid; grid-template-columns:repeat(auto-fit,minmax(296px,1fr)); gap:16px; }
+  .cal-painel { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:18px 20px;
+    box-shadow:var(--shadow-sm); }
+  .cal-painel h3 { font-family:'Outfit',sans-serif; font-size:14px; font-weight:700; margin-bottom:14px;
+    letter-spacing:-.01em; }
+  .cal-barra-linha { display:grid; grid-template-columns:116px 1fr auto; gap:11px; align-items:center;
+    margin-bottom:9px; }
+  .cal-barra-linha .rot { font-size:12.5px; color:var(--text2); text-align:right; line-height:1.25;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cal-barra-linha .trilho { background:var(--surface2); border-radius:5px; height:9px; overflow:hidden; }
+  .cal-barra-linha .trilho i { display:block; height:9px; border-radius:0 4px 4px 0; background:var(--primary); }
+  .cal-barra-linha .tot { font-size:12px; color:var(--text2); font-variant-numeric:tabular-nums;
+    font-weight:700; min-width:26px; text-align:right; }
+
+  .cal-vazio { background:var(--white); border:1px dashed var(--border2); border-radius:12px; padding:34px 22px;
+    text-align:center; color:var(--text3); }
+  .cal-vazio b { display:block; color:var(--text2); font-size:14.5px; margin-bottom:5px; font-weight:700; }
+
+  @media (max-width:900px) {
+    .cal-grade { grid-template-columns:1fr; }
+    .cal-cab { display:none; }
+    .cal-cel { min-height:0; }
+    .cal-cel.fora { display:none; }
+    .cal-barra-linha { grid-template-columns:92px 1fr auto; }
+  }
+  body.so-leitura .cal-cel { cursor:default; }
+
 </style>
 
 <script id="inbox-data">
@@ -1969,6 +2118,7 @@ header .header-right{ margin-left:0 !important; }
   <button class="v2nv" id="v2nv-ativos" onclick="switchAppView('ativos')">Clientes ativos<b id="v2c-ativos"></b></button>
   <div class="v2gp" id="v2gp-gestao"><i></i><span>Gestão</span></div>
   <button class="v2nv" id="v2nv-gestao" onclick="switchAppView('gestao')">Indicadores</button>
+  <button class="v2nv" id="v2nv-marketing" onclick="switchAppView('marketing')">Marketing</button>
   <button class="v2nv" id="v2nv-equipe" onclick="switchAppView('equipe')">Equipe</button>
   <button class="v2nv" id="v2nv-financeiro" onclick="switchAppView('financeiro')">Financeiro</button>
   <button class="v2nv" id="v2nv-repositorio" onclick="switchAppView('repositorio')">Repositório</button>
@@ -2405,6 +2555,43 @@ header .header-right{ margin-left:0 !important; }
 </div>
 
 <!-- ═══ VIEW: REPOSITÓRIO DE PROCESSOS ═══ -->
+<!-- ═══ VIEW: MARKETING (calendário de peças) ═══ -->
+<div class="app-view" id="appview-marketing">
+  <div class="cal-barra">
+    <div class="cal-passo">
+      <button id="calAnt" aria-label="Mês anterior">&lsaquo;</button>
+      <div class="mes" id="calMesRotulo">—</div>
+      <button id="calProx" aria-label="Próximo mês">&rsaquo;</button>
+    </div>
+    <button class="cal-hoje" onclick="calIrHoje()">Hoje</button>
+    <div class="view-toggle" style="margin-left:0">
+      <button class="view-btn active" id="calBtnGrade" onclick="calTrocarVista('grade')"><svg class="ic"><use href="#i-cal"/></svg> Calendário</button>
+      <button class="view-btn" id="calBtnPecas" onclick="calTrocarVista('pecas')"><svg class="ic"><use href="#i-table"/></svg> Peças</button>
+      <button class="view-btn" id="calBtnVisao" onclick="calTrocarVista('visao')"><svg class="ic"><use href="#i-chart"/></svg> Visão do mês</button>
+    </div>
+    <button class="btn-primary" id="calBtnNova" onclick="calNovaPeca()" style="margin-left:auto"><svg class="ic" style="stroke:#fff"><use href="#i-plus"/></svg> Nova peça</button>
+  </div>
+
+  <div class="kpi-bar" id="calKpis" style="margin-bottom:18px"></div>
+
+  <div class="cal-filtros">
+    <div class="cal-fila" id="calFilaDono" role="group" aria-label="Filtrar por responsável"><span class="lbl">Responsável</span></div>
+    <div class="cal-fila" id="calFilaPublico" role="group" aria-label="Filtrar por público"><span class="lbl">Público</span></div>
+    <div class="cal-fila" id="calFilaEtapa" role="group" aria-label="Filtrar por etapa"><span class="lbl">Etapa</span></div>
+    <div class="cal-fila" id="calFilaCanal" role="group" aria-label="Filtrar por canal"><span class="lbl">Canal</span></div>
+  </div>
+
+  <div id="calCorpo"></div>
+
+  <div class="cal-legenda" id="calLegenda">
+    <span><i style="background:var(--topo)"></i> Topo</span>
+    <span><i style="background:var(--meio)"></i> Meio</span>
+    <span><i style="background:var(--fundo)"></i> Fundo</span>
+    <span><i style="background:var(--pos)"></i> Pós-venda</span>
+    <span><i class="tracejada"></i> Marco técnico</span>
+  </div>
+</div><!-- /appview-marketing -->
+
 <div class="app-view" id="appview-gestao">
   <div class="parceiros-wrap">
     <div class="section-title"><svg class="ic"><use href="#i-chart"/></svg> Dashboard da gestão</div>
@@ -2476,6 +2663,124 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
 </div>
 
 <!-- MODAL REPOSITÓRIO -->
+<!-- ═══ MODAL: PEÇA DO CALENDÁRIO DE MARKETING ═══ -->
+<div class="modal-overlay" id="pecaModal" onclick="if(event.target===this)fecharPeca()">
+  <div class="modal" style="max-width:660px">
+    <div class="modal-header">
+      <div>
+        <span class="modal-title" id="pecaTitulo">Nova peça</span>
+        <div class="modal-subtitle" id="pecaSub"></div>
+      </div>
+      <button class="modal-close" onclick="fecharPeca()">&#10005;</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:13px;max-height:66vh;overflow-y:auto;padding-right:4px">
+      <input type="hidden" id="pecaId">
+
+      <div class="form-group full">
+        <label class="form-label" for="pecaNome">Nome da peça</label>
+        <input class="form-input" id="pecaNome" type="text" placeholder="MEV360 · o que a NR-1 exige">
+      </div>
+
+      <div class="modal-grid" style="margin-bottom:0">
+        <div class="form-group">
+          <label class="form-label" for="pecaData">Data de publicação</label>
+          <input class="form-input" id="pecaData" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaPrazo">Prazo da arte</label>
+          <input class="form-input" id="pecaPrazo" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaDono">Responsável</label>
+          <select class="form-select" id="pecaDono"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaEstado">Estado</label>
+          <select class="form-select" id="pecaEstado">
+            <option value="planejada">Planejada</option>
+            <option value="producao">Em produção</option>
+            <option value="aprovada">Aprovada</option>
+            <option value="publicada">Publicada</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaPublico">Público</label>
+          <select class="form-select" id="pecaPublico"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaEtapa">Etapa do funil</label>
+          <select class="form-select" id="pecaEtapa"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaCanal">Canal</label>
+          <input class="form-input" id="pecaCanal" type="text" list="calCanaisLista" placeholder="Instagram">
+          <datalist id="calCanaisLista"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaFormato">Formato</label>
+          <input class="form-input" id="pecaFormato" type="text" placeholder="Carrossel 6 telas">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaTipo">Tipo</label>
+          <select class="form-select" id="pecaTipo">
+            <option value="org">Orgânico</option>
+            <option value="pago">Pago</option>
+            <option value="tec">Marco técnico</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaCampanha">Campanha</label>
+          <input class="form-input" id="pecaCampanha" type="text" list="calCampanhasLista" placeholder="mev360">
+          <datalist id="calCampanhasLista"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaInvest">Investimento em R$</label>
+          <input class="form-input" id="pecaInvest" type="number" min="0" step="1" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaDestino">Destino do clique</label>
+          <input class="form-input" id="pecaDestino" type="text" placeholder="Landing do MEV360">
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label class="form-label" for="pecaGancho">Chamada — a frase que vai na arte</label>
+        <textarea class="form-textarea" id="pecaGancho" rows="2"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label class="form-label" for="pecaObjetivo">Objetivo — o que a peça precisa provocar</label>
+        <textarea class="form-textarea" id="pecaObjetivo" rows="2"></textarea>
+      </div>
+
+      <div class="modal-grid" style="margin-bottom:0">
+        <div class="form-group">
+          <label class="form-label" for="pecaDepende">Depende de</label>
+          <input class="form-input" id="pecaDepende" type="text" placeholder="Foto real autorizada">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaCriativo">Link da arte</label>
+          <input class="form-input" id="pecaCriativo" type="url" placeholder="https://">
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label class="form-label" for="pecaNotas">Observações</label>
+        <textarea class="form-textarea" id="pecaNotas" rows="2"></textarea>
+      </div>
+
+      <div id="pecaHist"></div>
+    </div>
+    <div class="modal-actions" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:16px;margin-top:6px">
+      <button class="stage-btn lose" id="pecaExcluir" onclick="calExcluirPeca()" style="display:none">Excluir peça</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="cal-hoje" onclick="fecharPeca()">Cancelar</button>
+        <button class="btn-primary" onclick="calSalvarPeca()">Salvar peça</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="repoModal" onclick="if(event.target===this)fecharModalDoc()">
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
@@ -5425,7 +5730,7 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 
 // ══ NAVEGAÇÃO ENTRE VIEWS ════════════════════════════════════════════════════
 function switchAppView(view) {
-  ['pipeline','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao'].forEach(v => {
+  ['pipeline','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing'].forEach(v => {
     const av = document.getElementById('appview-' + v); if (av) av.classList.toggle('active', v === view);
     const at = document.getElementById('apptab-' + v); if (at) at.classList.toggle('active', v === view);
   });
@@ -5441,6 +5746,7 @@ function switchAppView(view) {
   if (view === 'pipeline') setTimeout(animateKPIs, 60);
   if (view === 'repositorio') carregarRepositorio().then(renderRepositorio);
   if (view === 'gestao') renderGestao();
+  if (view === 'marketing') renderMarketing();
 }
 
 function abrirContrato() {
@@ -8156,6 +8462,7 @@ async function aposLogin(session) {
   } catch (e) {}
   window.CAPTURA.user = { id: session.user.id, email: session.user.email, nome, papel, foto, metas };
   aplicarPermissoes();
+  carregarPerfisCache();   // nomes da equipe: usados pelo nomeDono e pelo calendário
 
   // carrega leads da nuvem; se vazio e há dados locais, migra
   let cloud = [];
@@ -9009,6 +9316,7 @@ const V2_MAPA = {
   pipeline:    'prospeccao', b2g:         'prospeccao', desq: 'prospeccao',
   fecomercio:  'carteira',   residenciais:'carteira',   parceiros:'carteira', ativos:'carteira',
   gestao:      'gestao',     equipe:'gestao', financeiro:'gestao', repositorio:'gestao',
+  marketing:   'gestao',
 };
 
 /** Marca o item e a seção onde a pessoa está. */
@@ -9416,6 +9724,558 @@ async function excluirDoc(id) {
   await carregarRepositorio();
   renderRepositorio();
 }
+
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║  CALENDÁRIO DE MARKETING                                                 ║
+// ║  Pedido da Giovanna em 02/12/2026: "um igual ao da AGTU, dentro do       ║
+// ║  Captura, pra gente colocar o marketing lá".                             ║
+// ║                                                                          ║
+// ║  O que veio igual do calendário da AGTU: passo de mês, três visões       ║
+// ║  (calendário, peças, visão do mês), filtro por responsável e o cartão    ║
+// ║  de peça com chamada, objetivo e prazo da arte.                          ║
+// ║                                                                          ║
+// ║  O que mudou de propósito:                                               ║
+// ║  · guarda no Supabase, na tabela `calendario`, e não no banco do         ║
+// ║    artifact — assim a peça entra no mesmo lugar que o resto do Captura   ║
+// ║    e respeita o mesmo login;                                             ║
+// ║  · o eixo "mercado" (nac/intl/alunos) virou "público", com os mesmos     ║
+// ║    recortes do pipeline, porque é essa a língua que a equipe já fala;    ║
+// ║  · os responsáveis saem de `perfis`, não de uma lista escrita no código, ║
+// ║    então quem entrar na equipe amanhã aparece sem eu mexer no arquivo.   ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+
+const CAL_PUBLICOS = [
+  { k: 'pme',   r: 'PME' },
+  { k: 'sst',   r: 'Parceiros SST' },
+  { k: 'fec',   r: 'FECOMERCIO' },
+  { k: 'res',   r: 'Residencial' },
+  { k: 'b2g',   r: 'B2G' },
+  { k: 'todos', r: 'Todos os públicos' },
+];
+const CAL_ETAPAS = [
+  { k: 'topo',  r: 'Topo' },
+  { k: 'meio',  r: 'Meio' },
+  { k: 'fundo', r: 'Fundo' },
+  { k: 'pos',   r: 'Pós-venda' },
+  { k: 'tec',   r: 'Marco técnico' },
+];
+const CAL_ESTADOS = [
+  { k: 'planejada', r: 'Planejada' },
+  { k: 'producao',  r: 'Em produção' },
+  { k: 'aprovada',  r: 'Aprovada' },
+  { k: 'publicada', r: 'Publicada' },
+];
+const CAL_CANAIS_SUG = ['Instagram', 'LinkedIn', 'E-mail', 'WhatsApp', 'Google Ads', 'Meta Ads', 'Site', 'Substack'];
+const CAL_MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const CAL_DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+let CALENDARIO = [];
+/* nomeDono() já lia PERFIS_CACHE desde sempre, mas a variável nunca existiu:
+   o app caía no 'outro vendedor' para todo mundo. O calendário precisa dos
+   nomes da equipe de qualquer jeito, então agora ela é carregada de verdade. */
+var PERFIS_CACHE = [];
+let _calCarregado = false;
+let calMesKey = '';
+let calVista = 'grade';
+const calDonosSel = new Set();
+const calPublicoSel = new Set();
+const calEtapasSel = new Set();
+const calCanaisSel = new Set();
+let _calDiaAberto = null;   /* dia expandido na grade; null = todos recolhidos */
+
+const calEtapaRot = k => (CAL_ETAPAS.find(x => x.k === k) || { r: k || '—' }).r;
+const calPublicoRot = k => (CAL_PUBLICOS.find(x => x.k === k) || { r: k || '—' }).r;
+const calEstadoRot = k => (CAL_ESTADOS.find(x => x.k === k) || { r: k || '—' }).r;
+const calEscapa = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const calReais = v => 'R$ ' + Math.round(Number(v) || 0).toLocaleString('pt-BR');
+
+function calMesDeHoje() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function calSomarMes(key, n) {
+  const [a, m] = key.split('-').map(Number);
+  const d = new Date(a, m - 1 + n, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function calRotuloMes(key) {
+  /* Capitaliza só a inicial. text-transform:capitalize no CSS deixaria
+     "Dezembro De 2026", com o "de" maiúsculo no meio. */
+  const [a, m] = key.split('-').map(Number);
+  const n = CAL_MESES_NOME[m - 1];
+  return n.charAt(0).toUpperCase() + n.slice(1) + ' de ' + a;
+}
+function calNomeCurto(donoId) {
+  if (!donoId) return 'sem dono';
+  const p = PERFIS_CACHE.find(x => x.id === donoId);
+  const n = p ? (p.nome || p.email || '') : '';
+  return n ? String(n).split(' ')[0] : 'outro';
+}
+
+// ── CARGA ────────────────────────────────────────────────────────────────────
+async function carregarPerfisCache() {
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from('perfis').select('id,nome,email,papel');
+    if (!error && data) PERFIS_CACHE = data;
+  } catch (e) { console.warn('Captura: não foi possível carregar a equipe —', e.message); }
+}
+
+async function carregarCalendario() {
+  if (!sb) return;
+  try {
+    /* fetchTodasLinhas pagina de mil em mil: a tabela nasceu pequena, mas o
+       Supabase corta em 1000 sem avisar e isso já custou caro antes. */
+    CALENDARIO = await fetchTodasLinhas('calendario', '*');
+    _calCarregado = true;
+  } catch (e) {
+    console.warn('Captura: falha ao carregar o calendário —', e.message);
+    showToast('Não foi possível carregar o calendário de marketing');
+  }
+}
+
+// ── FILTRO E SELEÇÃO ─────────────────────────────────────────────────────────
+function calPecasDoMes(key) {
+  return CALENDARIO.filter(p => String(p.data || '').slice(0, 7) === key)
+                   .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.titulo||'').localeCompare(String(b.titulo||'')));
+}
+function calPassaFiltro(p) {
+  if (calDonosSel.size) {
+    const chave = p.dono || 'sem';
+    if (!calDonosSel.has(chave)) return false;
+  }
+  if (calPublicoSel.size && !calPublicoSel.has(p.publico || 'todos')) return false;
+  if (calEtapasSel.size && !calEtapasSel.has(p.etapa || 'topo')) return false;
+  if (calCanaisSel.size && !calCanaisSel.has(p.canal || 'sem')) return false;
+  return true;
+}
+const calVisiveis = key => calPecasDoMes(key).filter(calPassaFiltro);
+
+function calAlternar(conj, chave, fila) {
+  if (conj.has(chave)) conj.delete(chave); else conj.add(chave);
+  renderMarketing();
+}
+
+// ── NAVEGAÇÃO ───────────────────────────────────────────────────────────────
+function calIrHoje() { calMesKey = calMesDeHoje(); _calDiaAberto = null; renderMarketing(); }
+function calTrocarVista(v) {
+  calVista = v;
+  ['grade','pecas','visao'].forEach(x => {
+    const b = document.getElementById('calBtn' + x.charAt(0).toUpperCase() + x.slice(1));
+    if (b) b.className = 'view-btn' + (x === v ? ' active' : '');
+  });
+  renderMarketing();
+}
+
+// ── RENDER ──────────────────────────────────────────────────────────────────
+async function renderMarketing() {
+  if (!calMesKey) calMesKey = calMesDeHoje();
+  const corpo = document.getElementById('calCorpo');
+  if (!corpo) return;
+  if (!_calCarregado) {
+    corpo.innerHTML = '<div class="cal-vazio">Carregando o calendário...</div>';
+    if (!PERFIS_CACHE.length) await carregarPerfisCache();
+    await carregarCalendario();
+    /* Marca aqui, e não dentro de carregarCalendario, para que o modo local
+       (sem nuvem) também pare de tentar de novo a cada troca de aba. */
+    _calCarregado = true;
+  }
+  const rot = document.getElementById('calMesRotulo');
+  if (rot) rot.textContent = calRotuloMes(calMesKey);
+  const btnNova = document.getElementById('calBtnNova');
+  if (btnNova) btnNova.style.display = soLeitura() ? 'none' : '';
+  const leg = document.getElementById('calLegenda');
+  if (leg) leg.style.display = calVista === 'visao' ? 'none' : '';
+  calRenderKpis();
+  calRenderFiltros();
+  if (calVista === 'grade') calRenderGrade();
+  else if (calVista === 'pecas') calRenderPecas();
+  else calRenderVisao();
+}
+
+function calRenderKpis() {
+  const box = document.getElementById('calKpis'); if (!box) return;
+  const todas = calPecasDoMes(calMesKey);
+  const publicadas = todas.filter(p => p.estado === 'publicada').length;
+  const verba = todas.reduce((s, p) => s + (Number(p.investimento) || 0), 0);
+  const hoje = new Date().toISOString().slice(0, 10);
+  /* Atrasada = o prazo da ARTE já passou e a peça ainda não foi aprovada.
+     É o número que diz se a produção está devendo, não se a peça saiu. */
+  const atrasadas = todas.filter(p => p.prazo && String(p.prazo) < hoje
+                                   && p.estado !== 'aprovada' && p.estado !== 'publicada').length;
+  box.innerHTML =
+    '<div class="kpi-card"><div class="kpi-num">' + todas.length + '</div><div class="kpi-label">Peças no mês</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + publicadas + '</div><div class="kpi-label">Publicadas</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num" style="color:' + (atrasadas ? '#d03b3b' : 'inherit') + '">' + atrasadas + '</div><div class="kpi-label">Arte atrasada</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + calReais(verba) + '</div><div class="kpi-label">Investimento previsto</div></div>';
+}
+
+function calRenderFiltros() {
+  const todas = calPecasDoMes(calMesKey);
+  const conta = (campo, chave, padrao) => todas.filter(p => (p[campo] || padrao) === chave).length;
+
+  const donos = [];
+  PERFIS_CACHE.slice()
+    .sort((a, b) => String(a.nome || a.email || '').localeCompare(String(b.nome || b.email || '')))
+    .forEach(p => donos.push({ k: p.id, r: calNomeCurto(p.id) }));
+  donos.push({ k: 'sem', r: 'Sem dono' });
+
+  const linhas = [
+    { el: 'calFilaDono',    rotulo: 'Responsável', conj: calDonosSel,   itens: donos,
+      n: d => todas.filter(p => (p.dono || 'sem') === d.k).length },
+    { el: 'calFilaPublico', rotulo: 'Público',     conj: calPublicoSel, itens: CAL_PUBLICOS,
+      n: d => conta('publico', d.k, 'todos') },
+    { el: 'calFilaEtapa',   rotulo: 'Etapa',       conj: calEtapasSel,  itens: CAL_ETAPAS,
+      n: d => conta('etapa', d.k, 'topo') },
+  ];
+  linhas.forEach(L => {
+    const box = document.getElementById(L.el); if (!box) return;
+    const btns = L.itens.map(d => {
+      const n = L.n(d);
+      /* Esconder o filtro que não tem nada no mês evita uma fileira de
+         botões zerados — o da AGTU mostra tudo e a barra fica longa. */
+      if (!n && !L.conj.has(d.k)) return '';
+      return '<button data-k="' + calEscapa(d.k) + '" aria-pressed="' + (L.conj.has(d.k) ? 'true' : 'false') + '">' +
+             calEscapa(d.r) + '<span class="qt">' + n + '</span></button>';
+    }).join('');
+    box.innerHTML = '<span class="lbl">' + L.rotulo + '</span>' +
+      (btns || '<span style="font-size:12.5px;color:var(--text3)">nada no mês</span>');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => calAlternar(L.conj, b.dataset.k));
+  });
+
+  const canais = Array.from(new Set(todas.map(p => p.canal || 'sem'))).sort();
+  const boxC = document.getElementById('calFilaCanal');
+  if (boxC) {
+    boxC.innerHTML = '<span class="lbl">Canal</span>' + (canais.length
+      ? canais.map(c => '<button data-k="' + calEscapa(c) + '" aria-pressed="' + (calCanaisSel.has(c) ? 'true' : 'false') + '">' +
+          calEscapa(c === 'sem' ? 'Sem canal' : c) + '<span class="qt">' + todas.filter(p => (p.canal || 'sem') === c).length + '</span></button>').join('')
+      : '<span style="font-size:12.5px;color:var(--text3)">nada no mês</span>');
+    boxC.querySelectorAll('button').forEach(b => b.onclick = () => calAlternar(calCanaisSel, b.dataset.k));
+  }
+
+  const dl = document.getElementById('calCanaisLista');
+  if (dl) dl.innerHTML = Array.from(new Set(CAL_CANAIS_SUG.concat(CALENDARIO.map(p => p.canal).filter(Boolean))))
+    .sort().map(c => '<option value="' + calEscapa(c) + '">').join('');
+  const dc = document.getElementById('calCampanhasLista');
+  if (dc) dc.innerHTML = Array.from(new Set(CALENDARIO.map(p => p.campanha).filter(Boolean)))
+    .sort().map(c => '<option value="' + calEscapa(c) + '">').join('');
+}
+
+function calChipHTML(p) {
+  const feita = p.estado === 'publicada';
+  return '<button class="cal-chip' + (feita ? ' feita' : '') + '" data-e="' + calEscapa(p.etapa || 'topo') + '"' +
+    ' onclick="event.stopPropagation();abrirPecaCal(\'' + calEscapa(p.id) + '\')"' +
+    ' title="' + calEscapa((p.canal || '') + (p.formato ? ' · ' + p.formato : '')) + '">' +
+    '<span class="cal-chip-dono">' + calEscapa(calNomeCurto(p.dono).slice(0, 3)) + '</span>' +
+    '<span class="tx">' + calEscapa(p.titulo || 'Sem nome') + '</span></button>';
+}
+
+function calRenderGrade() {
+  const corpo = document.getElementById('calCorpo'); if (!corpo) return;
+  const [ano, mes] = calMesKey.split('-').map(Number);
+  const dow1 = new Date(ano, mes - 1, 1).getDay();
+  const nDias = new Date(ano, mes, 0).getDate();
+  const pecas = calVisiveis(calMesKey);
+  const porDia = {};
+  pecas.forEach(p => { const d = String(p.data).slice(8, 10); (porDia[d] = porDia[d] || []).push(p); });
+  const hojeStr2 = new Date().toISOString().slice(0, 10);
+
+  let cels = '';
+  for (let i = 0; i < dow1; i++) cels += '<div class="cal-cel fora"></div>';
+  for (let d = 1; d <= nDias; d++) {
+    const dd = String(d).padStart(2, '0');
+    const iso = calMesKey + '-' + dd;
+    const lista = porDia[dd] || [];
+    const verba = lista.reduce((s, p) => s + (Number(p.investimento) || 0), 0);
+    const aberto = _calDiaAberto === iso;
+    const mostrar = aberto ? lista : lista.slice(0, 3);
+    const resto = lista.length - mostrar.length;
+    cels += '<div class="cal-cel' + (lista.length ? ' tem' : '') + (iso === hojeStr2 ? ' hoje' : '') + '"' +
+      ' onclick="calNovaPeca(\'' + iso + '\')" title="' + (soLeitura() ? '' : 'Clique para adicionar uma peça neste dia') + '">' +
+      (lista.length && lista.every(p => p.estado === 'publicada') ? '<span class="marca-feita" title="tudo publicado"></span>' : '') +
+      '<div class="num"><span>' + d + '</span>' + (verba ? '<span class="verba">' + calReais(verba) + '</span>' : '') + '</div>' +
+      mostrar.map(calChipHTML).join('') +
+      (resto > 0 ? '<button class="cal-mais" onclick="event.stopPropagation();calAbrirDia(\'' + iso + '\')">+ ' + resto + ' no dia</button>' : '') +
+      (aberto && lista.length > 3 ? '<button class="cal-mais" onclick="event.stopPropagation();calAbrirDia(null)">recolher</button>' : '') +
+      '</div>';
+  }
+  const resto7 = (dow1 + nDias) % 7;
+  if (resto7) for (let i = resto7; i < 7; i++) cels += '<div class="cal-cel fora"></div>';
+
+  corpo.innerHTML =
+    '<div class="cal-cab">' + CAL_DOW.map(d => '<span>' + d + '</span>').join('') + '</div>' +
+    '<div class="cal-grade">' + cels + '</div>' +
+    (pecas.length ? '' : '<div class="cal-vazio" style="margin-top:14px"><b>Nenhuma peça neste mês</b>' +
+      (calDonosSel.size || calPublicoSel.size || calEtapasSel.size || calCanaisSel.size
+        ? 'Os filtros acima podem estar escondendo peças.'
+        : 'Clique num dia para criar a primeira.') + '</div>');
+}
+function calAbrirDia(iso) { _calDiaAberto = iso; calRenderGrade(); }
+
+function calRenderPecas() {
+  const corpo = document.getElementById('calCorpo'); if (!corpo) return;
+  const pecas = calVisiveis(calMesKey);
+  if (!pecas.length) {
+    corpo.innerHTML = '<div class="cal-vazio"><b>Nenhuma peça neste mês</b>Use o botão "Nova peça" para começar.</div>';
+    return;
+  }
+  corpo.innerHTML = '<div class="cal-pecas">' + pecas.map(p => {
+    const dia = String(p.data).slice(8, 10) + '/' + String(p.data).slice(5, 7);
+    const hoje = new Date().toISOString().slice(0, 10);
+    const atrasada = p.prazo && String(p.prazo) < hoje && p.estado !== 'aprovada' && p.estado !== 'publicada';
+    return '<div class="cal-peca" data-e="' + calEscapa(p.etapa || 'topo') + '" onclick="abrirPecaCal(\'' + calEscapa(p.id) + '\')">' +
+      '<div class="linha1">' +
+        '<span class="cal-selo data">' + dia + '</span>' +
+        '<span class="cal-selo" data-s="' + calEscapa(p.estado || 'planejada') + '">' + calEscapa(calEstadoRot(p.estado || 'planejada')) + '</span>' +
+        (p.tipo === 'pago' ? '<span class="cal-selo pago">Pago' + (Number(p.investimento) ? ' · ' + calReais(p.investimento) : '') + '</span>' : '') +
+      '</div>' +
+      '<h4>' + calEscapa(p.titulo || 'Sem nome') + '</h4>' +
+      '<div class="canal">' + calEscapa([p.canal, p.formato].filter(Boolean).join(' · ') || 'Canal a definir') + '</div>' +
+      (p.gancho ? '<div class="gancho">' + calEscapa(p.gancho) + '</div>' : '') +
+      '<div class="pe"><span>' + calEscapa(calEtapaRot(p.etapa)) + ' · ' + calEscapa(calPublicoRot(p.publico || 'todos')) + '</span>' +
+        '<span style="' + (atrasada ? 'color:#d03b3b;font-weight:700' : '') + '">' +
+        (p.prazo ? (atrasada ? 'Arte atrasada' : 'Arte até ' + String(p.prazo).slice(8,10) + '/' + String(p.prazo).slice(5,7)) : calEscapa(calNomeCurto(p.dono))) +
+        '</span></div>' +
+      '</div>';
+  }).join('') + '</div>';
+}
+
+function calRenderVisao() {
+  const corpo = document.getElementById('calCorpo'); if (!corpo) return;
+  const pecas = calVisiveis(calMesKey);
+  if (!pecas.length) {
+    corpo.innerHTML = '<div class="cal-vazio"><b>Nada para resumir</b>Este mês não tem peças.</div>';
+    return;
+  }
+  /* Barra de matiz único: estas são categorias sem ordem (canal, responsável,
+     público), então colorir cada uma gastaria o canal de identidade para
+     repetir o que o comprimento da barra já diz. O valor vai FORA da barra. */
+  const painel = (titulo, pares) => {
+    const max = Math.max.apply(null, pares.map(x => x[1])) || 1;
+    return '<div class="cal-painel"><h3>' + calEscapa(titulo) + '</h3>' +
+      pares.map(([rot, n]) =>
+        '<div class="cal-barra-linha"><span class="rot" title="' + calEscapa(rot) + '">' + calEscapa(rot) + '</span>' +
+        '<span class="trilho"><i style="width:' + Math.max(3, Math.round(n / max * 100)) + '%"></i></span>' +
+        '<span class="tot">' + n + '</span></div>').join('') +
+      '</div>';
+  };
+  const agrupar = (fn) => {
+    const m = {};
+    pecas.forEach(p => { const k = fn(p); m[k] = (m[k] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+
+  const verbaTotal = pecas.reduce((s, p) => s + (Number(p.investimento) || 0), 0);
+  const pagas = pecas.filter(p => p.tipo === 'pago').length;
+
+  corpo.innerHTML = '<div class="cal-visao">' +
+    painel('Por etapa do funil', CAL_ETAPAS.map(e => [e.r, pecas.filter(p => (p.etapa || 'topo') === e.k).length]).filter(x => x[1])) +
+    painel('Por canal', agrupar(p => p.canal || 'Sem canal')) +
+    painel('Por responsável', agrupar(p => calNomeCurto(p.dono))) +
+    painel('Por público', agrupar(p => calPublicoRot(p.publico || 'todos'))) +
+    painel('Por estado', CAL_ESTADOS.map(e => [e.r, pecas.filter(p => (p.estado || 'planejada') === e.k).length]).filter(x => x[1])) +
+    '<div class="cal-painel"><h3>Investimento</h3>' +
+      '<div style="font-family:Outfit,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em">' + calReais(verbaTotal) + '</div>' +
+      '<div style="font-size:12.5px;color:var(--text2);margin-top:6px">' + pagas + ' de ' + pecas.length +
+      ' peça' + (pecas.length === 1 ? '' : 's') + ' com verba' + (pagas ? '' : ' — nenhuma peça paga neste mês') + '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+// ── MODAL DA PEÇA ───────────────────────────────────────────────────────────
+function calPreencherSelects() {
+  const sd = document.getElementById('pecaDono');
+  if (sd) sd.innerHTML = '<option value="">Sem dono</option>' + PERFIS_CACHE.slice()
+    .sort((a, b) => String(a.nome || a.email || '').localeCompare(String(b.nome || b.email || '')))
+    .map(p => '<option value="' + calEscapa(p.id) + '">' + calEscapa(p.nome || p.email) + '</option>').join('');
+  const sp = document.getElementById('pecaPublico');
+  if (sp) sp.innerHTML = CAL_PUBLICOS.map(x => '<option value="' + x.k + '">' + calEscapa(x.r) + '</option>').join('');
+  const se = document.getElementById('pecaEtapa');
+  if (se) se.innerHTML = CAL_ETAPAS.map(x => '<option value="' + x.k + '">' + calEscapa(x.r) + '</option>').join('');
+}
+
+function calNovaPeca(iso) {
+  if (!podeEditar(true)) return;
+  calPreencherSelects();
+  const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  document.getElementById('pecaTitulo').textContent = 'Nova peça';
+  document.getElementById('pecaSub').textContent = iso ? 'Publicação em ' + iso.slice(8,10) + '/' + iso.slice(5,7) + '/' + iso.slice(0,4) : '';
+  document.getElementById('pecaExcluir').style.display = 'none';
+  document.getElementById('pecaHist').innerHTML = '';
+  ['pecaNome','pecaPrazo','pecaCanal','pecaFormato','pecaCampanha','pecaGancho','pecaObjetivo',
+   'pecaDestino','pecaDepende','pecaCriativo','pecaNotas'].forEach(id => v(id, ''));
+  v('pecaId', '');
+  v('pecaData', iso || (calMesKey + '-01'));
+  v('pecaDono', meuId() || '');
+  v('pecaEstado', 'planejada');
+  v('pecaPublico', 'pme');
+  v('pecaEtapa', 'topo');
+  v('pecaTipo', 'org');
+  v('pecaInvest', '');
+  document.getElementById('pecaModal').classList.add('open');
+  setTimeout(() => { const n = document.getElementById('pecaNome'); if (n) n.focus(); }, 60);
+}
+
+/* O nome é abrirPecaCal e não abrirPeca de propósito: declaração de função é
+   içada e a ÚLTIMA com o mesmo nome ganha, calada. Já perdi um dia com isso
+   quando registrarContato colidiu com o das parcerias. */
+function abrirPecaCal(id) {
+  const p = CALENDARIO.find(x => x.id === id); if (!p) return;
+  calPreencherSelects();
+  const v = (el, val) => { const e = document.getElementById(el); if (e) e.value = val == null ? '' : val; };
+  document.getElementById('pecaTitulo').textContent = p.titulo || 'Peça';
+  document.getElementById('pecaSub').textContent = [p.canal, p.formato].filter(Boolean).join(' · ');
+  document.getElementById('pecaExcluir').style.display = soLeitura() ? 'none' : '';
+  v('pecaId', p.id);
+  v('pecaNome', p.titulo); v('pecaData', String(p.data || '').slice(0,10)); v('pecaPrazo', String(p.prazo || '').slice(0,10));
+  v('pecaDono', p.dono || ''); v('pecaEstado', p.estado || 'planejada');
+  v('pecaPublico', p.publico || 'pme'); v('pecaEtapa', p.etapa || 'topo'); v('pecaTipo', p.tipo || 'org');
+  v('pecaCanal', p.canal); v('pecaFormato', p.formato); v('pecaCampanha', p.campanha);
+  v('pecaInvest', Number(p.investimento) ? p.investimento : '');
+  v('pecaGancho', p.gancho); v('pecaObjetivo', p.objetivo); v('pecaDestino', p.destino);
+  v('pecaDepende', p.depende); v('pecaCriativo', p.criativo); v('pecaNotas', p.notas);
+  calRenderHist(p);
+  document.getElementById('pecaModal').classList.add('open');
+}
+function fecharPeca() { document.getElementById('pecaModal').classList.remove('open'); }
+
+function calRenderHist(p) {
+  const box = document.getElementById('pecaHist'); if (!box) return;
+  const h = (p.historico || []).slice().reverse();
+  if (!h.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="form-label" style="margin-bottom:7px">Histórico</div>' +
+    '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text2);max-height:150px;overflow-y:auto">' +
+    h.map(e => {
+      const d = String(e.quando || '');
+      const quando = d.length >= 16 ? d.slice(8,10) + '/' + d.slice(5,7) + ' ' + d.slice(11,16) : d.slice(0,10);
+      return '<div><span style="color:var(--text3);font-variant-numeric:tabular-nums">' + calEscapa(quando) + '</span> · ' +
+             calEscapa(e.tipo || '') + (e.nome ? ' <span style="color:var(--text3)">por ' + calEscapa(e.nome) + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+}
+
+function calLog(p, tipo) {
+  if (!p.historico) p.historico = [];
+  const ev = { tipo: tipo, quando: new Date().toISOString() };
+  const id = meuId(); if (id) { ev.quem = id; ev.nome = meuNome(); }
+  p.historico.push(ev);
+}
+
+function calSlug(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'peca';
+}
+
+async function calSalvarPeca() {
+  if (!podeEditar(true)) return;
+  const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  const titulo = val('pecaNome');
+  const data = val('pecaData');
+  if (!titulo) { showToast('Dê um nome à peça'); document.getElementById('pecaNome').focus(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) { showToast('Escolha a data de publicação'); document.getElementById('pecaData').focus(); return; }
+
+  const idAtual = val('pecaId');
+  const anterior = idAtual ? CALENDARIO.find(x => x.id === idAtual) : null;
+  const linha = {
+    id: idAtual || (data.slice(0, 7) + '_' + calSlug(titulo) + '_' + Date.now().toString(36).slice(-4)),
+    titulo: titulo,
+    data: data,
+    prazo: val('pecaPrazo') || null,
+    dono: val('pecaDono') || null,
+    estado: val('pecaEstado') || 'planejada',
+    publico: val('pecaPublico') || null,
+    etapa: val('pecaEtapa') || 'topo',
+    tipo: val('pecaTipo') || 'org',
+    canal: val('pecaCanal') || null,
+    formato: val('pecaFormato') || null,
+    campanha: val('pecaCampanha') || null,
+    investimento: Number(val('pecaInvest')) || 0,
+    gancho: val('pecaGancho') || null,
+    objetivo: val('pecaObjetivo') || null,
+    destino: val('pecaDestino') || null,
+    depende: val('pecaDepende') || null,
+    criativo: val('pecaCriativo') || null,
+    notas: val('pecaNotas') || null,
+    historico: anterior ? (anterior.historico || []).slice() : [],
+    atualizado_em: new Date().toISOString(),
+  };
+  if (linha.estado === 'publicada') linha.publicado_em = linha.publicado_em || data;
+
+  if (!anterior) calLog(linha, 'Peça criada');
+  else {
+    if (anterior.estado !== linha.estado) calLog(linha, 'Estado: ' + calEstadoRot(anterior.estado) + ' para ' + calEstadoRot(linha.estado));
+    if (String(anterior.data).slice(0,10) !== linha.data) calLog(linha, 'Data mudou de ' + String(anterior.data).slice(0,10) + ' para ' + linha.data);
+    if ((anterior.dono || '') !== (linha.dono || '')) calLog(linha, 'Responsável agora é ' + (linha.dono ? calNomeCurto(linha.dono) : 'ninguém'));
+    if (!linha.historico.length || linha.historico[linha.historico.length - 1].quando !== new Date().toISOString()) {
+      /* Sem evento específico a peça ainda foi mexida: registrar a edição é o
+         que torna a trilha confiável. Foi a falta disso na cadência que fez a
+         Lara ver atividade concluída e histórico vazio. */
+      if (anterior.estado === linha.estado && String(anterior.data).slice(0,10) === linha.data
+          && (anterior.dono || '') === (linha.dono || '')) calLog(linha, 'Peça editada');
+    }
+  }
+
+  if (sb) {
+    try {
+      /* .select('id') é o que denuncia a recusa: sem ele o PostgREST responde
+         200 com zero linhas e a tela mostra uma peça que nunca foi gravada. */
+      const { data: ret, error } = await sb.from('calendario').upsert(linha).select('id');
+      if (error || !ret || !ret.length) throw (error || new Error('sem permissão'));
+    } catch (e) {
+      console.warn(e);
+      showToast('Não foi possível salvar na nuvem — recarregue e tente de novo');
+      return;
+    }
+  }
+  const i = CALENDARIO.findIndex(x => x.id === linha.id);
+  if (i >= 0) CALENDARIO[i] = linha; else CALENDARIO.push(linha);
+  calMesKey = data.slice(0, 7);
+  fecharPeca();
+  showToast(anterior ? 'Peça atualizada' : 'Peça criada');
+  renderMarketing();
+}
+
+async function calExcluirPeca() {
+  if (!podeEditar(true)) return;
+  const id = document.getElementById('pecaId').value;
+  const p = CALENDARIO.find(x => x.id === id); if (!p) return;
+  if (!confirm('Excluir a peça "' + (p.titulo || '') + '"? Isso não pode ser desfeito.')) return;
+  if (sb) {
+    try {
+      const { data: ret, error } = await sb.from('calendario').delete().eq('id', id).select('id');
+      if (error || !ret || !ret.length) throw (error || new Error('sem permissão'));
+    } catch (e) {
+      console.warn(e);
+      showToast('Não foi possível excluir na nuvem');
+      return;
+    }
+  }
+  CALENDARIO = CALENDARIO.filter(x => x.id !== id);
+  fecharPeca();
+  showToast('Peça excluída');
+  renderMarketing();
+}
+
+// ── LIGAÇÕES DA BARRA ───────────────────────────────────────────────────────
+/* O script roda no fim do body, então os botões já existem. Sem isto o passo
+   de mês fica inerte: o rótulo muda só quando outra coisa chama o render. */
+(function ligarCalendario() {
+  const ant = document.getElementById('calAnt');
+  const prox = document.getElementById('calProx');
+  if (!ant || !prox) return;
+  ant.onclick = () => { calMesKey = calSomarMes(calMesKey || calMesDeHoje(), -1); _calDiaAberto = null; renderMarketing(); };
+  prox.onclick = () => { calMesKey = calSomarMes(calMesKey || calMesDeHoje(), 1); _calDiaAberto = null; renderMarketing(); };
+  document.addEventListener('keydown', e => {
+    const aberto = document.getElementById('appview-marketing');
+    if (!aberto || !aberto.classList.contains('active')) return;
+    if (document.getElementById('pecaModal').classList.contains('open')) {
+      if (e.key === 'Escape') fecharPeca();
+      return;
+    }
+    if (e.key === 'ArrowLeft')  ant.click();
+    if (e.key === 'ArrowRight') prox.click();
+  });
+})();
+
 </script>
 </body>
 </html>
