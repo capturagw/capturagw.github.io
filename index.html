@@ -1723,6 +1723,61 @@
   }
   body.so-leitura .cal-cel { cursor:default; }
 
+
+  /* ── Painel lateral da peça ────────────────────────────────────────────────
+     Clicar num compromisso abre a peça para LER, não um formulário. Quem abre
+     quer conferir a chamada, o ângulo e a arte; editar é a exceção e fica a um
+     botão de distância. */
+  .cal-painel-fundo { position:fixed; inset:0; background:rgba(34,42,52,.34); backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px); z-index:1100; opacity:0; pointer-events:none; transition:opacity .18s; }
+  .cal-painel-fundo.open { opacity:1; pointer-events:auto; }
+  .cal-lateral { position:fixed; top:0; right:0; bottom:0; width:min(440px,92vw); background:var(--white);
+    border-left:1px solid var(--border); box-shadow:-18px 0 50px rgba(200,100,90,.14); z-index:1101;
+    transform:translateX(100%); transition:transform .22s cubic-bezier(.16,1,.3,1);
+    display:flex; flex-direction:column; }
+  .cal-lateral.open { transform:none; }
+  .cal-lateral-topo { padding:20px 22px 16px; border-bottom:1px solid var(--border); position:relative; }
+  .cal-lateral-topo .fechar { position:absolute; top:16px; right:16px; width:30px; height:30px; border-radius:8px;
+    background:var(--surface2); border:1px solid var(--border); color:var(--text3); cursor:pointer;
+    font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+  .cal-lateral-topo .fechar:hover { background:var(--border); color:var(--text); }
+  .cal-lateral-topo .quando { font-size:11.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+    color:var(--primary); margin-bottom:7px; }
+  .cal-lateral-topo h2 { font-family:'Outfit',sans-serif; font-size:21px; font-weight:800; letter-spacing:-.025em;
+    line-height:1.2; margin:0 34px 10px 0; color:var(--text); }
+  .cal-lateral-topo .selos { display:flex; flex-wrap:wrap; gap:6px; }
+  .cal-lateral-corpo { padding:18px 22px 22px; overflow-y:auto; flex:1 1 auto; display:flex;
+    flex-direction:column; gap:18px; }
+
+  .cal-bloco .rot { font-size:10px; font-weight:700; color:var(--text3); text-transform:uppercase;
+    letter-spacing:.09em; margin-bottom:6px; }
+  .cal-bloco .val { font-size:14px; color:var(--text); line-height:1.5; }
+  .cal-bloco .val.vazio { color:var(--text3); font-style:italic; }
+  /* A chamada é a frase que vai na arte: é o que a pessoa veio ler, então
+     ganha tamanho e um filete na cor da etapa em vez de virar mais um campo. */
+  .cal-chamada { border-left:3px solid var(--c,var(--primary)); padding:2px 0 2px 13px; }
+  .cal-chamada .val { font-size:16.5px; font-weight:600; line-height:1.4; letter-spacing:-.01em; }
+  .cal-duas { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .cal-ficha { display:flex; flex-direction:column; gap:0; border:1px solid var(--border);
+    border-radius:11px; overflow:hidden; }
+  .cal-ficha div { display:flex; justify-content:space-between; gap:12px; padding:9px 13px; font-size:13px; }
+  .cal-ficha div + div { border-top:1px solid var(--border); }
+  .cal-ficha span { color:var(--text2); flex:0 0 auto; }
+  .cal-ficha b { font-weight:600; color:var(--text); text-align:right; overflow:hidden; text-overflow:ellipsis; }
+  .cal-arte { display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 14px;
+    border-radius:11px; background:var(--surface2); border:1px solid var(--border2); color:var(--text);
+    font-size:13.5px; font-weight:600; text-decoration:none; font-family:'Outfit',sans-serif; transition:all .15s; }
+  .cal-arte:hover { background:var(--primary-l); border-color:var(--primary); color:var(--primary-h); }
+  .cal-arte.falta { color:var(--text3); font-weight:500; font-style:italic; cursor:default;
+    background:none; border-style:dashed; }
+  .cal-arte.falta:hover { background:none; border-color:var(--border2); color:var(--text3); }
+  .cal-lateral-pe { border-top:1px solid var(--border); padding:14px 22px; display:flex; gap:9px; }
+  .cal-lateral-pe .btn-primary { flex:1 1 auto; justify-content:center; }
+  .cal-hist { display:flex; flex-direction:column; gap:7px; }
+  .cal-hist div { font-size:12px; color:var(--text2); display:flex; gap:8px; }
+  .cal-hist time { color:var(--text3); font-variant-numeric:tabular-nums; flex:0 0 auto; }
+  @media (max-width:520px) { .cal-duas { grid-template-columns:1fr; } }
+
 </style>
 
 <script id="inbox-data">
@@ -2663,6 +2718,19 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
 </div>
 
 <!-- MODAL REPOSITÓRIO -->
+<!-- ═══ PAINEL LATERAL: leitura da peça do calendário ═══ -->
+<div class="cal-painel-fundo" id="pecaFundo" onclick="fecharPainelPeca()"></div>
+<aside class="cal-lateral" id="pecaLateral" aria-labelledby="plTitulo" aria-hidden="true">
+  <div class="cal-lateral-topo">
+    <button class="fechar" onclick="fecharPainelPeca()" aria-label="Fechar">&#10005;</button>
+    <div class="quando" id="plQuando"></div>
+    <h2 id="plTitulo"></h2>
+    <div class="selos" id="plSelos"></div>
+  </div>
+  <div class="cal-lateral-corpo" id="plCorpo"></div>
+  <div class="cal-lateral-pe" id="plPe"></div>
+</aside>
+
 <!-- ═══ MODAL: PEÇA DO CALENDÁRIO DE MARKETING ═══ -->
 <div class="modal-overlay" id="pecaModal" onclick="if(event.target===this)fecharPeca()">
   <div class="modal" style="max-width:660px">
@@ -2740,6 +2808,10 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
         <div class="form-group">
           <label class="form-label" for="pecaDestino">Destino do clique</label>
           <input class="form-input" id="pecaDestino" type="text" placeholder="Landing do MEV360">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pecaAngulo">Ângulo</label>
+          <input class="form-input" id="pecaAngulo" type="text" placeholder="Risco legal">
         </div>
       </div>
 
@@ -4583,8 +4655,9 @@ function checkAutoInbox() {
   // Auto-importa leads de FONTE QUENTE (Radar — Glassdoor/LinkedIn) para não ficarem presos no inbox.
   const quentesNovos = novos.filter(isQuente);
   if (quentesNovos.length) {
-    quentesNovos.forEach(l => leads.unshift(l));
+    quentesNovos.forEach(l => { if (!l.dono) l.dono = meuId() || null; leads.unshift(l); });
     save();
+    if (sb && window.CAPTURA.user) pushLeads(quentesNovos);
     renderLeads();
   }
   // Inbox normal = só os leads que ainda precisam de revisão (não-quentes)
@@ -5519,7 +5592,7 @@ function deleteLead() {
 // ── ADD LEAD ──────────────────────────────────────────────────────────────────
 function openAddLead() { document.getElementById('addModal').classList.add('open'); }
 
-function saveNewLead() {
+async function saveNewLead() {
   const empresa = document.getElementById('addEmpresa').value.trim();
   if (!empresa) { alert('Informe o nome da empresa'); return; }
   const lead = {
@@ -5541,6 +5614,10 @@ function saveNewLead() {
     cep: document.getElementById('addCep').value.trim() || '',
     notas: document.getElementById('addNotas').value,
     status: 'Novo Lead',
+    /* Sem dono a regra `leads_ins` recusa a inserção, e o lead ficava só no
+       navegador de quem cadastrou. Quem cadastra assume — é o que a pessoa
+       espera ao digitar um lead que ela mesma garimpou. */
+    dono: meuId() || null,
     data_adicao: new Date().toISOString().slice(0,10),
     ultima_interacao: '', proximo_passo: '',
     linkedin_empresa: '', linkedin_contato: '', faturamento: ''
@@ -5550,6 +5627,12 @@ function saveNewLead() {
   populateSetorFilter();
   renderLeads();
   closeModal('addModal');
+  /* Avisa só depois que a nuvem confirmou: dizer "adicionado" antes de gravar
+     foi exatamente o que escondeu o problema por semanas. */
+  if (sb && window.CAPTURA.user) {
+    const ok = await pushLead(lead);
+    if (!ok) { showToast('Lead salvo só neste navegador — não subiu para a nuvem'); return; }
+  }
   showToast('✓ Lead adicionado ao pipeline');
   ['addEmpresa','addContato','addCargo','addEmail','addSite','addNotas'].forEach(id => {
     document.getElementById(id).value = '';
@@ -5683,12 +5766,15 @@ function updateSelectedCount() {
   document.getElementById('selectedCount').textContent = ` · ${count} selecionados`;
 }
 
-function importSelected() {
+async function importSelected() {
   const checkboxes = document.querySelectorAll('.inbox-check');
-  let count = 0;
+  let count = 0, importados = [];
   checkboxes.forEach((cb, i) => {
     if (cb.checked && inboxLeads[i]) {
+      // mesma regra do cadastro manual: quem importa assume, senão não sobe
+      if (!inboxLeads[i].dono) inboxLeads[i].dono = meuId() || null;
       leads.unshift(inboxLeads[i]);
+      importados.push(inboxLeads[i]);
       count++;
     }
   });
@@ -5696,6 +5782,7 @@ function importSelected() {
   populateSetorFilter();
   renderLeads();
   closeModal('inboxModal');
+  if (sb && window.CAPTURA.user && importados.length) await pushLeads(importados);
   showToast(`✓ ${count} leads importados para o pipeline`);
 }
 
@@ -8364,11 +8451,19 @@ function cloudSyncLeads() { if (!sb || !window.CAPTURA.user) return; clearTimeou
 async function pushLead(l) {
   if (!sb || !window.CAPTURA.user || !l || !l.id) return;
   try {
+    /* UPSERT, não UPDATE. Lead criado à mão nasce só no navegador; um UPDATE
+       casa zero linhas e devolvia "Lead não encontrado na nuvem", enquanto o
+       trabalho ficava preso na máquina de quem cadastrou. Com upsert, a linha
+       que falta é criada na hora. (02/12/2026, relatado pela Simone.) */
     const payload = paraCloud(l);
-    delete payload.id; // pk não entra no SET
-    const { data, error } = await sb.from('leads').update(payload).eq('id', l.id).select('id');
+    const { data, error } = await sb.from('leads').upsert(payload, { onConflict: 'id' }).select('id');
     if (error) { showToast('⚠ Erro ao salvar na nuvem: ' + error.message); console.warn('pushLead:', error); return false; }
-    if (!data || !data.length) { showToast('⚠ Lead não encontrado na nuvem (id: ' + l.id + ')'); console.warn('pushLead: 0 linhas atualizadas'); return false; }
+    if (!data || !data.length) {
+      /* Zero linhas agora só pode ser recusa de permissão: a regra `leads_ins`
+         exige dono = quem está logado (ou master). */
+      showToast('⚠ A nuvem recusou gravar este lead (id: ' + l.id + ') — confira de quem ele é');
+      console.warn('pushLead: 0 linhas no upsert'); return false;
+    }
     return true;
   } catch (e) { showToast('⚠ Falha de rede ao salvar: ' + (e.message||e)); console.warn(e); return false; }
 }
@@ -9765,6 +9860,14 @@ const CAL_ESTADOS = [
   { k: 'aprovada',  r: 'Aprovada' },
   { k: 'publicada', r: 'Publicada' },
 ];
+/* Quem produz peça de marketing, e só. A equipe comercial não entra: Lara e
+   Simone não respondem por arte nem por post, e vê-las aqui só polui o filtro.
+   A agência não tem login no Captura, então isto é texto e não a tabela de
+   perfis. Para incluir alguém, basta uma linha nesta lista. */
+const CAL_RESPONSAVEIS = [
+  { k: 'giovanna', r: 'Giovanna', curto: 'GIO' },
+  { k: 'agencia',  r: 'Agência',  curto: 'AGE' },
+];
 const CAL_CANAIS_SUG = ['Instagram', 'LinkedIn', 'E-mail', 'WhatsApp', 'Google Ads', 'Meta Ads', 'Site', 'Substack'];
 const CAL_MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const CAL_DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -9805,12 +9908,8 @@ function calRotuloMes(key) {
   const n = CAL_MESES_NOME[m - 1];
   return n.charAt(0).toUpperCase() + n.slice(1) + ' de ' + a;
 }
-function calNomeCurto(donoId) {
-  if (!donoId) return 'sem dono';
-  const p = PERFIS_CACHE.find(x => x.id === donoId);
-  const n = p ? (p.nome || p.email || '') : '';
-  return n ? String(n).split(' ')[0] : 'outro';
-}
+const calRespRot   = k => (CAL_RESPONSAVEIS.find(x => x.k === k) || { r: 'Sem dono' }).r;
+const calRespCurto = k => (CAL_RESPONSAVEIS.find(x => x.k === k) || { curto: '—' }).curto;
 
 // ── CARGA ────────────────────────────────────────────────────────────────────
 async function carregarPerfisCache() {
@@ -9840,10 +9939,7 @@ function calPecasDoMes(key) {
                    .sort((a, b) => String(a.data).localeCompare(String(b.data)) || String(a.titulo||'').localeCompare(String(b.titulo||'')));
 }
 function calPassaFiltro(p) {
-  if (calDonosSel.size) {
-    const chave = p.dono || 'sem';
-    if (!calDonosSel.has(chave)) return false;
-  }
+  if (calDonosSel.size && !calDonosSel.has(p.responsavel || 'sem')) return false;
   if (calPublicoSel.size && !calPublicoSel.has(p.publico || 'todos')) return false;
   if (calEtapasSel.size && !calEtapasSel.has(p.etapa || 'topo')) return false;
   if (calCanaisSel.size && !calCanaisSel.has(p.canal || 'sem')) return false;
@@ -9914,15 +10010,11 @@ function calRenderFiltros() {
   const todas = calPecasDoMes(calMesKey);
   const conta = (campo, chave, padrao) => todas.filter(p => (p[campo] || padrao) === chave).length;
 
-  const donos = [];
-  PERFIS_CACHE.slice()
-    .sort((a, b) => String(a.nome || a.email || '').localeCompare(String(b.nome || b.email || '')))
-    .forEach(p => donos.push({ k: p.id, r: calNomeCurto(p.id) }));
-  donos.push({ k: 'sem', r: 'Sem dono' });
+  const donos = CAL_RESPONSAVEIS.map(x => ({ k: x.k, r: x.r })).concat([{ k: 'sem', r: 'Sem dono' }]);
 
   const linhas = [
     { el: 'calFilaDono',    rotulo: 'Responsável', conj: calDonosSel,   itens: donos,
-      n: d => todas.filter(p => (p.dono || 'sem') === d.k).length },
+      n: d => todas.filter(p => (p.responsavel || 'sem') === d.k).length },
     { el: 'calFilaPublico', rotulo: 'Público',     conj: calPublicoSel, itens: CAL_PUBLICOS,
       n: d => conta('publico', d.k, 'todos') },
     { el: 'calFilaEtapa',   rotulo: 'Etapa',       conj: calEtapasSel,  itens: CAL_ETAPAS,
@@ -9964,9 +10056,9 @@ function calRenderFiltros() {
 function calChipHTML(p) {
   const feita = p.estado === 'publicada';
   return '<button class="cal-chip' + (feita ? ' feita' : '') + '" data-e="' + calEscapa(p.etapa || 'topo') + '"' +
-    ' onclick="event.stopPropagation();abrirPecaCal(\'' + calEscapa(p.id) + '\')"' +
+    ' onclick="event.stopPropagation();abrirPainelPeca(\'' + calEscapa(p.id) + '\')"' +
     ' title="' + calEscapa((p.canal || '') + (p.formato ? ' · ' + p.formato : '')) + '">' +
-    '<span class="cal-chip-dono">' + calEscapa(calNomeCurto(p.dono).slice(0, 3)) + '</span>' +
+    '<span class="cal-chip-dono">' + calEscapa(calRespCurto(p.responsavel)) + '</span>' +
     '<span class="tx">' + calEscapa(p.titulo || 'Sem nome') + '</span></button>';
 }
 
@@ -10023,7 +10115,7 @@ function calRenderPecas() {
     const dia = String(p.data).slice(8, 10) + '/' + String(p.data).slice(5, 7);
     const hoje = new Date().toISOString().slice(0, 10);
     const atrasada = p.prazo && String(p.prazo) < hoje && p.estado !== 'aprovada' && p.estado !== 'publicada';
-    return '<div class="cal-peca" data-e="' + calEscapa(p.etapa || 'topo') + '" onclick="abrirPecaCal(\'' + calEscapa(p.id) + '\')">' +
+    return '<div class="cal-peca" data-e="' + calEscapa(p.etapa || 'topo') + '" onclick="abrirPainelPeca(\'' + calEscapa(p.id) + '\')">' +
       '<div class="linha1">' +
         '<span class="cal-selo data">' + dia + '</span>' +
         '<span class="cal-selo" data-s="' + calEscapa(p.estado || 'planejada') + '">' + calEscapa(calEstadoRot(p.estado || 'planejada')) + '</span>' +
@@ -10034,7 +10126,7 @@ function calRenderPecas() {
       (p.gancho ? '<div class="gancho">' + calEscapa(p.gancho) + '</div>' : '') +
       '<div class="pe"><span>' + calEscapa(calEtapaRot(p.etapa)) + ' · ' + calEscapa(calPublicoRot(p.publico || 'todos')) + '</span>' +
         '<span style="' + (atrasada ? 'color:#d03b3b;font-weight:700' : '') + '">' +
-        (p.prazo ? (atrasada ? 'Arte atrasada' : 'Arte até ' + String(p.prazo).slice(8,10) + '/' + String(p.prazo).slice(5,7)) : calEscapa(calNomeCurto(p.dono))) +
+        (p.prazo ? (atrasada ? 'Arte atrasada' : 'Arte até ' + String(p.prazo).slice(8,10) + '/' + String(p.prazo).slice(5,7)) : calEscapa(calRespRot(p.responsavel))) +
         '</span></div>' +
       '</div>';
   }).join('') + '</div>';
@@ -10071,7 +10163,7 @@ function calRenderVisao() {
   corpo.innerHTML = '<div class="cal-visao">' +
     painel('Por etapa do funil', CAL_ETAPAS.map(e => [e.r, pecas.filter(p => (p.etapa || 'topo') === e.k).length]).filter(x => x[1])) +
     painel('Por canal', agrupar(p => p.canal || 'Sem canal')) +
-    painel('Por responsável', agrupar(p => calNomeCurto(p.dono))) +
+    painel('Por responsável', agrupar(p => calRespRot(p.responsavel))) +
     painel('Por público', agrupar(p => calPublicoRot(p.publico || 'todos'))) +
     painel('Por estado', CAL_ESTADOS.map(e => [e.r, pecas.filter(p => (p.estado || 'planejada') === e.k).length]).filter(x => x[1])) +
     '<div class="cal-painel"><h3>Investimento</h3>' +
@@ -10085,9 +10177,8 @@ function calRenderVisao() {
 // ── MODAL DA PEÇA ───────────────────────────────────────────────────────────
 function calPreencherSelects() {
   const sd = document.getElementById('pecaDono');
-  if (sd) sd.innerHTML = '<option value="">Sem dono</option>' + PERFIS_CACHE.slice()
-    .sort((a, b) => String(a.nome || a.email || '').localeCompare(String(b.nome || b.email || '')))
-    .map(p => '<option value="' + calEscapa(p.id) + '">' + calEscapa(p.nome || p.email) + '</option>').join('');
+  if (sd) sd.innerHTML = '<option value="">Sem dono</option>' +
+    CAL_RESPONSAVEIS.map(x => '<option value="' + x.k + '">' + calEscapa(x.r) + '</option>').join('');
   const sp = document.getElementById('pecaPublico');
   if (sp) sp.innerHTML = CAL_PUBLICOS.map(x => '<option value="' + x.k + '">' + calEscapa(x.r) + '</option>').join('');
   const se = document.getElementById('pecaEtapa');
@@ -10103,10 +10194,10 @@ function calNovaPeca(iso) {
   document.getElementById('pecaExcluir').style.display = 'none';
   document.getElementById('pecaHist').innerHTML = '';
   ['pecaNome','pecaPrazo','pecaCanal','pecaFormato','pecaCampanha','pecaGancho','pecaObjetivo',
-   'pecaDestino','pecaDepende','pecaCriativo','pecaNotas'].forEach(id => v(id, ''));
+   'pecaDestino','pecaDepende','pecaCriativo','pecaNotas','pecaAngulo'].forEach(id => v(id, ''));
   v('pecaId', '');
   v('pecaData', iso || (calMesKey + '-01'));
-  v('pecaDono', meuId() || '');
+  v('pecaDono', 'giovanna');
   v('pecaEstado', 'planejada');
   v('pecaPublico', 'pme');
   v('pecaEtapa', 'topo');
@@ -10128,7 +10219,8 @@ function abrirPecaCal(id) {
   document.getElementById('pecaExcluir').style.display = soLeitura() ? 'none' : '';
   v('pecaId', p.id);
   v('pecaNome', p.titulo); v('pecaData', String(p.data || '').slice(0,10)); v('pecaPrazo', String(p.prazo || '').slice(0,10));
-  v('pecaDono', p.dono || ''); v('pecaEstado', p.estado || 'planejada');
+  v('pecaDono', p.responsavel || ''); v('pecaEstado', p.estado || 'planejada');
+  v('pecaAngulo', p.angulo);
   v('pecaPublico', p.publico || 'pme'); v('pecaEtapa', p.etapa || 'topo'); v('pecaTipo', p.tipo || 'org');
   v('pecaCanal', p.canal); v('pecaFormato', p.formato); v('pecaCampanha', p.campanha);
   v('pecaInvest', Number(p.investimento) ? p.investimento : '');
@@ -10180,7 +10272,8 @@ async function calSalvarPeca() {
     titulo: titulo,
     data: data,
     prazo: val('pecaPrazo') || null,
-    dono: val('pecaDono') || null,
+    responsavel: val('pecaDono') || null,
+    angulo: val('pecaAngulo') || null,
     estado: val('pecaEstado') || 'planejada',
     publico: val('pecaPublico') || null,
     etapa: val('pecaEtapa') || 'topo',
@@ -10204,13 +10297,13 @@ async function calSalvarPeca() {
   else {
     if (anterior.estado !== linha.estado) calLog(linha, 'Estado: ' + calEstadoRot(anterior.estado) + ' para ' + calEstadoRot(linha.estado));
     if (String(anterior.data).slice(0,10) !== linha.data) calLog(linha, 'Data mudou de ' + String(anterior.data).slice(0,10) + ' para ' + linha.data);
-    if ((anterior.dono || '') !== (linha.dono || '')) calLog(linha, 'Responsável agora é ' + (linha.dono ? calNomeCurto(linha.dono) : 'ninguém'));
+    if ((anterior.responsavel || '') !== (linha.responsavel || '')) calLog(linha, 'Responsável agora é ' + calRespRot(linha.responsavel));
     if (!linha.historico.length || linha.historico[linha.historico.length - 1].quando !== new Date().toISOString()) {
       /* Sem evento específico a peça ainda foi mexida: registrar a edição é o
          que torna a trilha confiável. Foi a falta disso na cadência que fez a
          Lara ver atividade concluída e histórico vazio. */
       if (anterior.estado === linha.estado && String(anterior.data).slice(0,10) === linha.data
-          && (anterior.dono || '') === (linha.dono || '')) calLog(linha, 'Peça editada');
+          && (anterior.responsavel || '') === (linha.responsavel || '')) calLog(linha, 'Peça editada');
     }
   }
 
@@ -10271,10 +10364,121 @@ async function calExcluirPeca() {
       if (e.key === 'Escape') fecharPeca();
       return;
     }
+    if (document.getElementById('pecaLateral').classList.contains('open')) {
+      if (e.key === 'Escape') fecharPainelPeca();
+      return;
+    }
     if (e.key === 'ArrowLeft')  ant.click();
     if (e.key === 'ArrowRight') prox.click();
   });
 })();
+
+
+// ── PAINEL LATERAL DA PEÇA ──────────────────────────────────────────────────
+/* Clicar num compromisso abre para LER. O formulário continua existindo, mas
+   atrás do botão Editar: quem abre o calendário quer conferir a chamada, o
+   ângulo e a arte, não encarar vinte campos. */
+let _pecaNoPainel = null;
+
+function abrirPainelPeca(id) {
+  const p = CALENDARIO.find(x => x.id === id); if (!p) return;
+  _pecaNoPainel = id;
+  const et = p.etapa || 'topo';
+  const d = String(p.data || '');
+  const dia = d ? d.slice(8,10) + '/' + d.slice(5,7) + '/' + d.slice(0,4) : '';
+  const semana = d ? ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][new Date(d + 'T12:00:00').getDay()] : '';
+  const hoje = new Date().toISOString().slice(0, 10);
+  const atrasada = p.prazo && String(p.prazo) < hoje && p.estado !== 'aprovada' && p.estado !== 'publicada';
+
+  document.getElementById('plQuando').textContent = [semana, dia].filter(Boolean).join(' · ');
+  document.getElementById('plTitulo').textContent = p.titulo || 'Sem nome';
+  document.getElementById('plSelos').innerHTML =
+    '<span class="cal-selo" data-s="' + calEscapa(p.estado || 'planejada') + '">' + calEscapa(calEstadoRot(p.estado || 'planejada')) + '</span>' +
+    '<span class="cal-selo data">' + calEscapa([p.canal, p.formato].filter(Boolean).join(' · ') || 'Canal a definir') + '</span>' +
+    (p.tipo === 'pago' ? '<span class="cal-selo pago">Pago' + (Number(p.investimento) ? ' · ' + calReais(p.investimento) : '') + '</span>' : '');
+
+  const bloco = (rot, val, extra) =>
+    '<div class="cal-bloco' + (extra || '') + '"><div class="rot">' + calEscapa(rot) + '</div>' +
+    '<div class="val' + (val ? '' : ' vazio') + '">' + calEscapa(val || 'não preenchido') + '</div></div>';
+
+  const ficha = [
+    ['Responsável', calRespRot(p.responsavel)],
+    ['Etapa',       calEtapaRot(et)],
+    ['Público',     calPublicoRot(p.publico || 'todos')],
+    ['Campanha',    p.campanha || '—'],
+    ['Prazo da arte', p.prazo ? String(p.prazo).slice(8,10) + '/' + String(p.prazo).slice(5,7) + (atrasada ? ' · ATRASADA' : '') : '—'],
+    ['Investimento', Number(p.investimento) ? calReais(p.investimento) : '—'],
+  ];
+
+  document.getElementById('plCorpo').innerHTML =
+    '<div class="cal-bloco cal-chamada" style="--c:var(--' + calEscapa(et) + ')">' +
+      '<div class="rot">Chamada</div><div class="val' + (p.gancho ? '' : ' vazio') + '">' +
+      calEscapa(p.gancho || 'sem chamada definida') + '</div></div>' +
+    '<div class="cal-duas">' + bloco('Ângulo', p.angulo) + bloco('Destino', p.destino) + '</div>' +
+    bloco('Objetivo', p.objetivo) +
+    (p.depende ? bloco('Depende de', p.depende) : '') +
+    '<a class="cal-arte' + (p.criativo ? '' : ' falta') + '"' +
+      (p.criativo ? ' href="' + calEscapa(p.criativo) + '" target="_blank" rel="noopener"' : '') + '>' +
+      (p.criativo ? 'Abrir o criativo' : 'Arte ainda não anexada') + '</a>' +
+    '<div class="cal-ficha">' + ficha.map(x =>
+        '<div><span>' + calEscapa(x[0]) + '</span><b>' + calEscapa(x[1]) + '</b></div>').join('') + '</div>' +
+    (p.notas ? bloco('Observações', p.notas) : '') +
+    (((p.historico || []).length) ? '<div class="cal-bloco"><div class="rot">Histórico</div><div class="cal-hist">' +
+      (p.historico || []).slice().reverse().slice(0, 6).map(e => {
+        const q = String(e.quando || '');
+        const quando = q.length >= 16 ? q.slice(8,10) + '/' + q.slice(5,7) : q.slice(0,10);
+        return '<div><time>' + calEscapa(quando) + '</time><span>' + calEscapa(e.tipo || '') +
+               (e.nome ? ' · ' + calEscapa(e.nome) : '') + '</span></div>';
+      }).join('') + '</div></div>' : '');
+
+  document.getElementById('plPe').innerHTML = soLeitura() ? ''
+    : '<button class="cal-hoje" onclick="editarPecaDoPainel()">Editar peça</button>' +
+      (p.estado === 'publicada'
+        ? '<button class="btn-primary" onclick="marcarPublicada(false)">Reabrir</button>'
+        : '<button class="btn-primary" onclick="marcarPublicada(true)">Marcar como publicada</button>');
+
+  document.getElementById('pecaFundo').classList.add('open');
+  const el = document.getElementById('pecaLateral');
+  el.classList.add('open'); el.setAttribute('aria-hidden', 'false');
+}
+
+function fecharPainelPeca() {
+  _pecaNoPainel = null;
+  document.getElementById('pecaFundo').classList.remove('open');
+  const el = document.getElementById('pecaLateral');
+  el.classList.remove('open'); el.setAttribute('aria-hidden', 'true');
+}
+
+function editarPecaDoPainel() {
+  const id = _pecaNoPainel; fecharPainelPeca();
+  if (id) abrirPecaCal(id);
+}
+
+/** Atalho do painel: o estado que mais muda é "virou publicada". */
+async function marcarPublicada(sim) {
+  if (!podeEditar(true)) return;
+  const p = CALENDARIO.find(x => x.id === _pecaNoPainel); if (!p) return;
+  const antes = { estado: p.estado, historico: (p.historico || []).slice(), publicado_em: p.publicado_em };
+  p.estado = sim ? 'publicada' : 'aprovada';
+  if (sim && !p.publicado_em) p.publicado_em = String(p.data).slice(0, 10);
+  calLog(p, 'Estado: ' + calEstadoRot(antes.estado) + ' para ' + calEstadoRot(p.estado));
+  if (sb) {
+    try {
+      const { data, error } = await sb.from('calendario')
+        .update({ estado: p.estado, publicado_em: p.publicado_em, historico: p.historico, atualizado_em: new Date().toISOString() })
+        .eq('id', p.id).select('id');
+      if (error || !data || !data.length) throw (error || new Error('sem permissão'));
+    } catch (e) {
+      console.warn(e);
+      p.estado = antes.estado; p.historico = antes.historico; p.publicado_em = antes.publicado_em;
+      showToast('Não foi possível salvar na nuvem — recarregue e tente de novo');
+      return;
+    }
+  }
+  showToast(sim ? '✓ Peça marcada como publicada' : 'Peça reaberta');
+  abrirPainelPeca(p.id);
+  renderMarketing();
+}
 
 </script>
 </body>
