@@ -1735,7 +1735,10 @@
     border-left:1px solid var(--border); box-shadow:-18px 0 50px rgba(200,100,90,.14); z-index:1101;
     transform:translateX(100%); transition:transform .22s cubic-bezier(.16,1,.3,1);
     display:flex; flex-direction:column; }
-  .cal-lateral.open { transform:none; }
+  /* visibility, e não só transform: sem isto os botões do painel fechado
+     continuam na ordem do Tab e o foco some para fora da tela. */
+  .cal-lateral { visibility:hidden; }
+  .cal-lateral.open { transform:none; visibility:visible; }
   .cal-lateral-topo { padding:20px 22px 16px; border-bottom:1px solid var(--border); position:relative; }
   .cal-lateral-topo .fechar { position:absolute; top:16px; right:16px; width:30px; height:30px; border-radius:8px;
     background:var(--surface2); border:1px solid var(--border); color:var(--text3); cursor:pointer;
@@ -4148,7 +4151,16 @@ function addDias(dateStr, n) {
   d.setDate(d.getDate() + n);
   return d.toISOString().slice(0, 10);
 }
-function hojeStr() { return new Date().toISOString().slice(0, 10); }
+/**
+ * A data de HOJE no fuso de quem está usando, não em UTC.
+ * toISOString() converte para UTC: às 21h de Brasília (UTC-3) ele já devolvia
+ * o dia seguinte, então toque de cadência, última interação e o anel de "hoje"
+ * saíam com a data errada em todo trabalho feito à noite. (Achado em 02/12.)
+ */
+function hojeStr() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
 
 // Texto do próximo passo: prioriza o toque calculado pela cadência ativa; cai pro campo manual senão
 function proximoPassoTexto(l) {
@@ -8779,7 +8791,7 @@ function exportarCSV(nomeBase, colunas, linhas) {
   const corpo = [colunas.map(c => esc(c.titulo)).join(';')]
     .concat(linhas.map(l => colunas.map(c => esc(c.valor(l))).join(';')))
     .join('\r\n');
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeStr();
   const nome = `${nomeBase}_${hoje}.csv`;
   // BOM para o Excel abrir acentuação certa
   const blob = new Blob(['﻿' + corpo], { type: 'text/csv;charset=utf-8' });
@@ -9891,6 +9903,12 @@ const calPublicoRot = k => (CAL_PUBLICOS.find(x => x.k === k) || { r: k || '—'
 const calEstadoRot = k => (CAL_ESTADOS.find(x => x.k === k) || { r: k || '—' }).r;
 const calEscapa = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const calReais = v => 'R$ ' + Math.round(Number(v) || 0).toLocaleString('pt-BR');
+/** Só deixa passar link de verdade. Um "javascript:" colado no campo da arte
+    viraria código rodando no clique de quem abre o calendário. */
+function calLinkSeguro(u) {
+  const t = String(u || '').trim();
+  return /^https?:\/\//i.test(t) ? t : '';
+}
 
 function calMesDeHoje() {
   const d = new Date();
@@ -9921,15 +9939,15 @@ async function carregarPerfisCache() {
 }
 
 async function carregarCalendario() {
-  if (!sb) return;
+  if (!sb) return true;   // modo local: nada a buscar, e não é erro
   try {
     /* fetchTodasLinhas pagina de mil em mil: a tabela nasceu pequena, mas o
        Supabase corta em 1000 sem avisar e isso já custou caro antes. */
     CALENDARIO = await fetchTodasLinhas('calendario', '*');
-    _calCarregado = true;
+    return true;
   } catch (e) {
     console.warn('Captura: falha ao carregar o calendário —', e.message);
-    showToast('Não foi possível carregar o calendário de marketing');
+    return false;
   }
 }
 
@@ -9971,7 +9989,14 @@ async function renderMarketing() {
   if (!_calCarregado) {
     corpo.innerHTML = '<div class="cal-vazio">Carregando o calendário...</div>';
     if (!PERFIS_CACHE.length) await carregarPerfisCache();
-    await carregarCalendario();
+    const ok = await carregarCalendario();
+    if (!ok) {
+      /* Não marca como carregado: assim a próxima visita tenta de novo em vez
+         de mostrar um mês vazio como se não houvesse peça nenhuma. */
+      corpo.innerHTML = '<div class="cal-vazio"><b>Não foi possível carregar o calendário</b>' +
+        'Pode ser queda de conexão. <button class="cal-hoje" style="margin-top:10px" onclick="renderMarketing()">Tentar de novo</button></div>';
+      return;
+    }
     /* Marca aqui, e não dentro de carregarCalendario, para que o modo local
        (sem nuvem) também pare de tentar de novo a cada troca de aba. */
     _calCarregado = true;
@@ -9991,16 +10016,21 @@ async function renderMarketing() {
 
 function calRenderKpis() {
   const box = document.getElementById('calKpis'); if (!box) return;
-  const todas = calPecasDoMes(calMesKey);
+  /* Segue os filtros, como todo o resto da tela. Antes o número do topo
+     continuava o do mês inteiro enquanto a grade embaixo mostrava só a
+     Agência — dois números diferentes na mesma tela. */
+  const todas = calVisiveis(calMesKey);
+  const filtrando = calDonosSel.size || calPublicoSel.size || calEtapasSel.size || calCanaisSel.size;
   const publicadas = todas.filter(p => p.estado === 'publicada').length;
   const verba = todas.reduce((s, p) => s + (Number(p.investimento) || 0), 0);
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeStr();
   /* Atrasada = o prazo da ARTE já passou e a peça ainda não foi aprovada.
      É o número que diz se a produção está devendo, não se a peça saiu. */
   const atrasadas = todas.filter(p => p.prazo && String(p.prazo) < hoje
                                    && p.estado !== 'aprovada' && p.estado !== 'publicada').length;
   box.innerHTML =
-    '<div class="kpi-card"><div class="kpi-num">' + todas.length + '</div><div class="kpi-label">Peças no mês</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + todas.length + '</div><div class="kpi-label">' +
+      (filtrando ? 'Peças no filtro' : 'Peças no mês') + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-num">' + publicadas + '</div><div class="kpi-label">Publicadas</div></div>' +
     '<div class="kpi-card"><div class="kpi-num" style="color:' + (atrasadas ? '#d03b3b' : 'inherit') + '">' + atrasadas + '</div><div class="kpi-label">Arte atrasada</div></div>' +
     '<div class="kpi-card"><div class="kpi-num">' + calReais(verba) + '</div><div class="kpi-label">Investimento previsto</div></div>';
@@ -10070,7 +10100,7 @@ function calRenderGrade() {
   const pecas = calVisiveis(calMesKey);
   const porDia = {};
   pecas.forEach(p => { const d = String(p.data).slice(8, 10); (porDia[d] = porDia[d] || []).push(p); });
-  const hojeStr2 = new Date().toISOString().slice(0, 10);
+  const hojeStr2 = hojeStr();
 
   let cels = '';
   for (let i = 0; i < dow1; i++) cels += '<div class="cal-cel fora"></div>';
@@ -10113,7 +10143,7 @@ function calRenderPecas() {
   }
   corpo.innerHTML = '<div class="cal-pecas">' + pecas.map(p => {
     const dia = String(p.data).slice(8, 10) + '/' + String(p.data).slice(5, 7);
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = hojeStr();
     const atrasada = p.prazo && String(p.prazo) < hoje && p.estado !== 'aprovada' && p.estado !== 'publicada';
     return '<div class="cal-peca" data-e="' + calEscapa(p.etapa || 'topo') + '" onclick="abrirPainelPeca(\'' + calEscapa(p.id) + '\')">' +
       '<div class="linha1">' +
@@ -10298,13 +10328,11 @@ async function calSalvarPeca() {
     if (anterior.estado !== linha.estado) calLog(linha, 'Estado: ' + calEstadoRot(anterior.estado) + ' para ' + calEstadoRot(linha.estado));
     if (String(anterior.data).slice(0,10) !== linha.data) calLog(linha, 'Data mudou de ' + String(anterior.data).slice(0,10) + ' para ' + linha.data);
     if ((anterior.responsavel || '') !== (linha.responsavel || '')) calLog(linha, 'Responsável agora é ' + calRespRot(linha.responsavel));
-    if (!linha.historico.length || linha.historico[linha.historico.length - 1].quando !== new Date().toISOString()) {
-      /* Sem evento específico a peça ainda foi mexida: registrar a edição é o
-         que torna a trilha confiável. Foi a falta disso na cadência que fez a
-         Lara ver atividade concluída e histórico vazio. */
-      if (anterior.estado === linha.estado && String(anterior.data).slice(0,10) === linha.data
-          && (anterior.responsavel || '') === (linha.responsavel || '')) calLog(linha, 'Peça editada');
-    }
+    /* Sem evento específico a peça ainda foi mexida: registrar a edição é o
+       que torna a trilha confiável. Foi a falta disso na cadência que fez a
+       Lara ver atividade concluída e histórico vazio. */
+    if (anterior.estado === linha.estado && String(anterior.data).slice(0,10) === linha.data
+        && (anterior.responsavel || '') === (linha.responsavel || '')) calLog(linha, 'Peça editada');
   }
 
   if (sb) {
@@ -10387,7 +10415,7 @@ function abrirPainelPeca(id) {
   const d = String(p.data || '');
   const dia = d ? d.slice(8,10) + '/' + d.slice(5,7) + '/' + d.slice(0,4) : '';
   const semana = d ? ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][new Date(d + 'T12:00:00').getDay()] : '';
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeStr();
   const atrasada = p.prazo && String(p.prazo) < hoje && p.estado !== 'aprovada' && p.estado !== 'publicada';
 
   document.getElementById('plQuando').textContent = [semana, dia].filter(Boolean).join(' · ');
@@ -10417,9 +10445,12 @@ function abrirPainelPeca(id) {
     '<div class="cal-duas">' + bloco('Ângulo', p.angulo) + bloco('Destino', p.destino) + '</div>' +
     bloco('Objetivo', p.objetivo) +
     (p.depende ? bloco('Depende de', p.depende) : '') +
-    '<a class="cal-arte' + (p.criativo ? '' : ' falta') + '"' +
-      (p.criativo ? ' href="' + calEscapa(p.criativo) + '" target="_blank" rel="noopener"' : '') + '>' +
-      (p.criativo ? 'Abrir o criativo' : 'Arte ainda não anexada') + '</a>' +
+    (function () {
+      const link = calLinkSeguro(p.criativo);
+      if (link) return '<a class="cal-arte" href="' + calEscapa(link) + '" target="_blank" rel="noopener">Abrir o criativo</a>';
+      if (p.criativo) return '<span class="cal-arte falta">Link da arte inválido — precisa começar com https://</span>';
+      return '<span class="cal-arte falta">Arte ainda não anexada</span>';
+    })() +
     '<div class="cal-ficha">' + ficha.map(x =>
         '<div><span>' + calEscapa(x[0]) + '</span><b>' + calEscapa(x[1]) + '</b></div>').join('') + '</div>' +
     (p.notas ? bloco('Observações', p.notas) : '') +
@@ -10460,7 +10491,8 @@ async function marcarPublicada(sim) {
   const p = CALENDARIO.find(x => x.id === _pecaNoPainel); if (!p) return;
   const antes = { estado: p.estado, historico: (p.historico || []).slice(), publicado_em: p.publicado_em };
   p.estado = sim ? 'publicada' : 'aprovada';
-  if (sim && !p.publicado_em) p.publicado_em = String(p.data).slice(0, 10);
+  // reabrir tem que limpar a data de publicação, senão fica dizendo que saiu
+  p.publicado_em = sim ? (p.publicado_em || String(p.data).slice(0, 10)) : null;
   calLog(p, 'Estado: ' + calEstadoRot(antes.estado) + ' para ' + calEstadoRot(p.estado));
   if (sb) {
     try {
