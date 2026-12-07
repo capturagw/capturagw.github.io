@@ -1591,6 +1591,81 @@
   #appview-marketing { --topo:#f2a399; --meio:#e88a7c; --fundo:#dd6354; --pos:#ad3726; --tec:#8a877f;
     padding:20px 28px 30px; }
   #appview-marketing .kpi-bar { padding-left:0; padding-right:0; }
+
+  /* ── Campanhas de e-mail ────────────────────────────────────────────────
+     Mesma regra do calendário: a casca v2 põe o recuo da lateral no body e
+     cada tela cuida do próprio respiro, porque não existe contêiner com
+     padding para herdar. */
+  #appview-campanhas { padding:20px 28px 40px; }
+  #appview-campanhas .kpi-bar { padding-left:0; padding-right:0; }
+  @media (max-width:900px) { #appview-campanhas { padding:16px 14px 24px; } }
+
+  .camp-topo { display:flex; align-items:flex-start; gap:16px; margin-bottom:18px; }
+  .camp-topo > :last-child { margin-left:auto; }
+  .camp-acoes { display:flex; gap:8px; flex-wrap:wrap; }
+
+  .camp-grade { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  @media (max-width:1100px) { .camp-grade { grid-template-columns:1fr; } }
+  .camp-col { display:flex; flex-direction:column; gap:18px; min-width:0; }
+
+  .camp-bloco { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px 18px 18px; }
+  .camp-bloco-t { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+                  color:var(--text3); margin-bottom:12px; }
+  .camp-bloco-t small { font-weight:600; text-transform:none; letter-spacing:0; }
+  .camp-dica { font-size:12px; color:var(--text3); line-height:1.5; margin-top:8px; }
+  /* O app empilha rótulo e campo com .form-group (flex column). Aqui os
+     rótulos são soltos, então a pilha é declarada na própria tela — sem isto
+     o rótulo fica ao lado do campo, e não em cima. */
+  .camp-bloco .form-label,
+  .camp-passo .form-label { display:block; margin-bottom:5px; }
+  .camp-bloco .form-input,
+  .camp-passo .form-input { display:block; width:100%; box-sizing:border-box; }
+  .camp-bloco .form-label small { font-size:10px; font-weight:600;
+                                  text-transform:none; letter-spacing:0; opacity:.85; }
+  .camp-teste .form-input { width:auto; }
+  .camp-corpo { font-family:inherit; line-height:1.6; resize:vertical; }
+
+  .camp-conta { margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--bg2);
+                font-size:13px; font-weight:700; color:var(--text); }
+  .camp-conta.vazio { color:#ad3726; }
+
+  .camp-teste { display:flex; gap:8px; margin-top:14px; }
+  .camp-teste input { flex:1; min-width:0; }
+
+  .camp-passo { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--bg2); }
+  .camp-passo-cab { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .camp-passo-cab b { font-size:13px; }
+  .camp-passo-cab input[type=number] { width:70px; display:inline-block; flex:0 0 auto; }
+  .camp-passo-cab button { margin-left:auto; background:none; border:0; color:#ad3726;
+                           font-size:12px; font-weight:700; cursor:pointer; }
+
+  .camp-aviso { background:#fff4f1; border:1px solid #f2a399; color:#8e2d1d;
+                border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.55; margin-bottom:18px; }
+  .camp-aviso b { font-weight:800; }
+
+  .camp-tab { width:100%; border-collapse:collapse; background:var(--white);
+              border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .camp-tab th { text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+                 color:var(--text3); padding:11px 14px; border-bottom:1px solid var(--line); font-weight:800; }
+  .camp-tab td { padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle; }
+  .camp-tab tr:last-child td { border-bottom:0; }
+  .camp-tab tbody tr { cursor:pointer; }
+  .camp-tab tbody tr:hover { background:var(--bg2); }
+  .camp-tab .nome { font-weight:700; }
+  .camp-tab .sub { color:var(--text3); font-size:12px; margin-top:2px; }
+
+  .camp-selo { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800;
+               letter-spacing:.03em; text-transform:uppercase; }
+  .camp-selo.rascunho  { background:#eceae6; color:#5b574f; }
+  .camp-selo.agendada  { background:#fdeee9; color:#ad3726; }
+  .camp-selo.enviando  { background:#dd6354; color:#fff; }
+  .camp-selo.concluida { background:#e3efe6; color:#2f6b43; }
+  .camp-selo.pausada   { background:#f5e9cf; color:#7a5a16; }
+  .camp-selo.cancelada { background:#eceae6; color:#8a877f; }
+
+  .camp-vazio { padding:40px 20px; text-align:center; color:var(--text3); font-size:14px;
+                background:var(--white); border:1px solid var(--line); border-radius:14px; }
+  .camp-vazio b { display:block; color:var(--text); font-size:15px; margin-bottom:6px; }
   @media (max-width:900px) { #appview-marketing { padding:16px 14px 24px; } }
 
   .cal-barra { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
@@ -2177,6 +2252,7 @@ header .header-right{ margin-left:0 !important; }
   <div class="v2gp" id="v2gp-gestao"><i></i><span>Gestão</span></div>
   <button class="v2nv" id="v2nv-gestao" onclick="switchAppView('gestao')">Indicadores</button>
   <button class="v2nv" id="v2nv-marketing" onclick="switchAppView('marketing')">Marketing</button>
+  <button class="v2nv" id="v2nv-campanhas" onclick="switchAppView('campanhas')">Campanhas</button>
   <button class="v2nv" id="v2nv-equipe" onclick="switchAppView('equipe')">Equipe</button>
   <button class="v2nv" id="v2nv-financeiro" onclick="switchAppView('financeiro')">Financeiro</button>
   <button class="v2nv" id="v2nv-repositorio" onclick="switchAppView('repositorio')">Repositório</button>
@@ -2649,6 +2725,132 @@ header .header-right{ margin-left:0 !important; }
     <span><i class="tracejada"></i> Marco técnico</span>
   </div>
 </div><!-- /appview-marketing -->
+
+<!-- ═══ VIEW: CAMPANHAS (disparo de e-mail em massa) ═══ -->
+<div class="app-view" id="appview-campanhas">
+
+  <!-- lista -->
+  <div id="campLista">
+    <div class="camp-topo">
+      <div>
+        <div class="section-title"><svg class="ic"><use href="#i-mail"/></svg> Campanhas de e-mail</div>
+        <div class="section-sub">Disparo para a base do CRM ou para uma lista colada. Quem envia é o servidor, não este navegador.</div>
+      </div>
+      <button class="btn-primary" id="campBtnNova" onclick="campNova()"><svg class="ic" style="stroke:#fff"><use href="#i-plus"/></svg> Nova campanha</button>
+    </div>
+    <div class="camp-aviso" id="campAviso" hidden></div>
+    <div class="kpi-bar" id="campKpis" style="margin-bottom:18px"></div>
+    <div id="campTabela"></div>
+  </div>
+
+  <!-- editor -->
+  <div id="campEditor" hidden>
+    <div class="camp-topo">
+      <div>
+        <button class="btn-secondary" onclick="campVoltar()">&lsaquo; Voltar</button>
+        <div class="section-title" style="margin-top:10px" id="campEdTitulo">Nova campanha</div>
+      </div>
+      <div class="camp-acoes">
+        <button class="btn-secondary" onclick="campSalvarRascunho()">Salvar rascunho</button>
+        <button class="btn-primary" onclick="campAgendar()">Agendar disparo</button>
+      </div>
+    </div>
+
+    <input type="hidden" id="campId">
+
+    <div class="camp-grade">
+      <div class="camp-col">
+
+        <div class="camp-bloco">
+          <div class="camp-bloco-t">1 · Para quem</div>
+          <label class="form-label" for="campNome">Nome da campanha <small>(só para você se achar depois)</small></label>
+          <input class="form-input" id="campNome" type="text" placeholder="Janeiro Branco · base FECOMERCIO">
+
+          <label class="form-label" for="campPublico" style="margin-top:12px">Base</label>
+          <select class="form-input" id="campPublico" onchange="campContar()"></select>
+
+          <label class="form-label" for="campStatus" style="margin-top:12px">Só quem está em <small>(vazio = todos os status)</small></label>
+          <select class="form-input" id="campStatus" onchange="campContar()">
+            <option value="">Todos os status</option>
+            <option>Novo Lead</option><option>Contatado</option>
+            <option>Negociação</option><option>Fechado</option>
+          </select>
+
+          <label class="form-label" for="campColada" style="margin-top:12px">E-mails colados à mão <small>(somam à base escolhida; um por linha, ou separados por vírgula)</small></label>
+          <textarea class="form-input" id="campColada" rows="4" oninput="campContar()" placeholder="joao@empresa.com.br&#10;maria@outra.com.br"></textarea>
+
+          <div class="camp-conta" id="campConta">—</div>
+        </div>
+
+        <div class="camp-bloco">
+          <div class="camp-bloco-t">2 · Quando</div>
+          <label class="form-label" for="campQuando">Data e hora do primeiro envio</label>
+          <input class="form-input" id="campQuando" type="datetime-local">
+          <div class="camp-dica">Horário de Brasília. O servidor confere a fila a cada 10 minutos, então o disparo começa até 10 minutos depois da hora marcada.</div>
+
+          <label class="form-label" for="campPorHora" style="margin-top:12px">Ritmo <small>(e-mails por hora)</small></label>
+          <select class="form-input" id="campPorHora">
+            <option value="30">30 por hora — bem devagar</option>
+            <option value="60" selected>60 por hora — recomendado</option>
+            <option value="120">120 por hora</option>
+            <option value="200">200 por hora — só com domínio aquecido</option>
+          </select>
+          <div class="camp-dica">A conta já levou 27 rejeições por spam em 13/11/2026. Mandar tudo de uma vez é o caminho mais rápido de volta para a blocklist.</div>
+        </div>
+
+        <div class="camp-bloco">
+          <div class="camp-bloco-t">Remetente</div>
+          <label class="form-label" for="campDeNome">Nome</label>
+          <input class="form-input" id="campDeNome" type="text" value="Flex ON">
+          <label class="form-label" for="campDeEmail" style="margin-top:12px">E-mail</label>
+          <input class="form-input" id="campDeEmail" type="email" value="contato@flexon.fit">
+          <label class="form-label" for="campResponder" style="margin-top:12px">Respostas vão para <small>(opcional)</small></label>
+          <input class="form-input" id="campResponder" type="email" placeholder="lara@flexon.fit">
+        </div>
+
+      </div>
+
+      <div class="camp-col">
+        <div class="camp-bloco">
+          <div class="camp-bloco-t">3 · A mensagem</div>
+          <label class="form-label" for="campAssunto">Assunto</label>
+          <input class="form-input" id="campAssunto" type="text" placeholder="{{primeiro_nome}}, o plano de ação da NR-1 já tem dono?">
+
+          <label class="form-label" for="campCorpo" style="margin-top:12px">Mensagem</label>
+          <textarea class="form-input camp-corpo" id="campCorpo" rows="14" placeholder="Olá, {{primeiro_nome}}.&#10;&#10;Escreva aqui. Uma linha em branco separa parágrafos."></textarea>
+          <div class="camp-dica">Use <b>{{primeiro_nome}}</b>, <b>{{nome}}</b> ou <b>{{empresa}}</b> e cada pessoa recebe com o dado dela. Quem não tiver o dado recebe o espaço vazio — vale conferir antes de usar.</div>
+
+          <div class="camp-teste">
+            <input class="form-input" id="campTeste" type="email" placeholder="seu@email.com">
+            <button class="btn-secondary" onclick="campEnviarTeste()">Enviar teste</button>
+          </div>
+        </div>
+
+        <div class="camp-bloco">
+          <div class="camp-bloco-t">4 · Cadência <small>(opcional)</small></div>
+          <div class="camp-dica" style="margin-top:0">Quem não responder recebe os e-mails abaixo, contados a partir do primeiro envio. Deixe vazio para mandar só uma vez.</div>
+          <div id="campPassos"></div>
+          <button class="btn-secondary" onclick="campAddPasso()" style="margin-top:10px">+ Adicionar e-mail à cadência</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- detalhe de uma campanha já agendada -->
+  <div id="campDetalhe" hidden>
+    <div class="camp-topo">
+      <div>
+        <button class="btn-secondary" onclick="campVoltar()">&lsaquo; Voltar</button>
+        <div class="section-title" style="margin-top:10px" id="campDetTitulo">—</div>
+        <div class="section-sub" id="campDetSub">—</div>
+      </div>
+      <div class="camp-acoes" id="campDetAcoes"></div>
+    </div>
+    <div class="kpi-bar" id="campDetKpis" style="margin-bottom:18px"></div>
+    <div id="campDetTabela"></div>
+  </div>
+
+</div><!-- /appview-campanhas -->
 
 <div class="app-view" id="appview-gestao">
   <div class="parceiros-wrap">
@@ -5829,7 +6031,7 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 
 // ══ NAVEGAÇÃO ENTRE VIEWS ════════════════════════════════════════════════════
 function switchAppView(view) {
-  ['pipeline','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing'].forEach(v => {
+  ['pipeline','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing','campanhas'].forEach(v => {
     const av = document.getElementById('appview-' + v); if (av) av.classList.toggle('active', v === view);
     const at = document.getElementById('apptab-' + v); if (at) at.classList.toggle('active', v === view);
   });
@@ -5846,6 +6048,7 @@ function switchAppView(view) {
   if (view === 'repositorio') carregarRepositorio().then(renderRepositorio);
   if (view === 'gestao') renderGestao();
   if (view === 'marketing') renderMarketing();
+  if (view === 'campanhas') renderCampanhas();
 }
 
 function abrirContrato() {
@@ -9423,7 +9626,7 @@ const V2_MAPA = {
   pipeline:    'prospeccao', b2g:         'prospeccao', desq: 'prospeccao',
   fecomercio:  'carteira',   residenciais:'carteira',   parceiros:'carteira', ativos:'carteira',
   gestao:      'gestao',     equipe:'gestao', financeiro:'gestao', repositorio:'gestao',
-  marketing:   'gestao',
+  marketing:   'gestao', campanhas: 'gestao',
 };
 
 /** Marca o item e a seção onde a pessoa está. */
@@ -10280,6 +10483,512 @@ function calLog(p, tipo) {
   const ev = { tipo: tipo, quando: new Date().toISOString() };
   const id = meuId(); if (id) { ev.quem = id; ev.nome = meuNome(); }
   p.historico.push(ev);
+}
+
+/* ╔══════════════════════════════════════════════════════════════════════════╗
+   ║  CAMPANHAS DE E-MAIL                                                     ║
+   ║                                                                          ║
+   ║  A chave da SendGrid NÃO está aqui, e nunca pode estar: este arquivo é   ║
+   ║  HTML público no GitHub Pages e qualquer pessoa lê o código-fonte. Quem  ║
+   ║  envia é a Edge Function `campanhas-disparo`, que guarda a chave como    ║
+   ║  segredo do projeto no Supabase. O navegador só monta a fila.            ║
+   ║                                                                          ║
+   ║  Fluxo: a tela resolve os destinatários (aqui, onde já estão os leads    ║
+   ║  carregados), grava uma linha por pessoa e por passo em campanha_envios, ║
+   ║  e o pg_cron chama a função a cada 10 minutos para mandar o que venceu.  ║
+   ╚══════════════════════════════════════════════════════════════════════════╝ */
+
+let CAMPANHAS = [];
+let CAMP_RESUMO = {};          /* id da campanha -> contagem por estado */
+let _campCarregado = false;
+let campPassos = [];           /* passos da cadência em edição */
+
+const CAMP_PUBLICOS = [
+  { k: 'todos',       r: 'Base total — todos os leads com e-mail' },
+  { k: 'b2b',         r: 'B2B Privado' },
+  { k: 'fecomercio',  r: 'FECOMERCIO' },
+  { k: 'residencial', r: 'Residenciais' },
+  { k: 'b2g',         r: 'B2G / Licitações' },
+  { k: 'parceiros',   r: 'Parceiros SST' },
+  { k: 'clientes',    r: 'Clientes ativos (status Fechado)' },
+  { k: 'colada',      r: 'Só a lista que eu colar' },
+];
+const campPublicoRot = k => (CAMP_PUBLICOS.find(x => x.k === k) || { r: k || '—' }).r;
+
+const campEscapa = t => String(t == null ? '' : t)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* Validação de e-mail de propósito frouxa: o objetivo é barrar o que
+   claramente não é endereço (nome solto, telefone colado por engano), não
+   reescrever a RFC. Quem decide de verdade é a SendGrid. */
+const campEhEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim());
+
+/** Canal do lead -> balde da campanha. */
+function campBalde(l) {
+  const c = String(l.canal || '');
+  if (c === 'FECOMERCIO') return 'fecomercio';
+  if (c === 'Residencial') return 'residencial';
+  if (c.indexOf('B2G') === 0) return 'b2g';
+  if (c === 'Parceiro' || c === 'Parceria') return 'parceiros';
+  return 'b2b';
+}
+
+/**
+ * Monta a lista de destinatários a partir da base escolhida mais o que foi
+ * colado à mão. Deduplica por e-mail: alguém que esteja na base E na lista
+ * colada recebe uma vez só — mandar dois iguais é o tipo de coisa que o
+ * destinatário marca como spam.
+ */
+function campDestinatarios(publico, status, colada) {
+  const vistos = new Set();
+  const saida = [];
+  const juntar = (email, nome, empresa, id, tabela) => {
+    const e = String(email || '').trim().toLowerCase();
+    if (!campEhEmail(e) || vistos.has(e)) return;
+    vistos.add(e);
+    saida.push({ email: e, nome: nome || null, empresa: empresa || null,
+                 origem_id: id || null, origem_tabela: tabela || null });
+  };
+
+  if (publico === 'parceiros') {
+    (typeof PARCEIROS_CLOUD !== 'undefined' ? PARCEIROS_CLOUD : []).forEach(p => {
+      if (status && String(p.status || '') !== status) return;
+      juntar(p.email, p.nome, p.nome, p.id, 'parceiros');
+    });
+  } else if (publico !== 'colada') {
+    (typeof leads !== 'undefined' ? leads : []).forEach(l => {
+      if (!l || l.status === 'Desqualificado') return;
+      if (status && l.status !== status) return;
+      if (publico === 'clientes') { if (l.status !== 'Fechado') return; }
+      else if (publico !== 'todos' && campBalde(l) !== publico) return;
+      juntar(l.email, l.nome_contato, l.empresa, l.id, 'leads');
+    });
+  }
+
+  /* A lista colada sempre soma, qualquer que seja a base — é assim que se
+     inclui alguém que ainda não está no CRM sem precisar cadastrar antes. */
+  String(colada || '').split(/[\s,;]+/).forEach(e => juntar(e, null, null, null, 'colada'));
+  return saida;
+}
+
+function campLeituraTrava() {
+  const b = document.getElementById('campBtnNova');
+  if (b) b.style.display = soLeitura() ? 'none' : '';
+}
+
+/* ── carregar ───────────────────────────────────────────────────────────── */
+
+async function carregarCampanhas() {
+  if (!sb) return true;
+  try {
+    CAMPANHAS = await fetchTodasLinhas('campanhas', '*');
+    const linhas = await fetchTodasLinhas('campanha_envios', 'campanha_id,estado');
+    CAMP_RESUMO = {};
+    linhas.forEach(e => {
+      const r = CAMP_RESUMO[e.campanha_id] || (CAMP_RESUMO[e.campanha_id] = { total: 0 });
+      r.total++; r[e.estado] = (r[e.estado] || 0) + 1;
+    });
+    return true;
+  } catch (e) {
+    console.warn('Captura: falha ao carregar campanhas —', e.message);
+    return false;
+  }
+}
+
+async function renderCampanhas() {
+  const alvo = document.getElementById('campTabela');
+  if (!alvo) return;
+  if (!_campCarregado) {
+    alvo.innerHTML = '<div class="camp-vazio">Carregando...</div>';
+    const ok = await carregarCampanhas();
+    if (!ok) {
+      alvo.innerHTML = '<div class="camp-vazio"><b>Não foi possível carregar as campanhas</b>' +
+        'Pode ser queda de conexão. <button class="btn-secondary" style="margin-top:10px" onclick="renderCampanhas()">Tentar de novo</button></div>';
+      return;
+    }
+    _campCarregado = true;
+  }
+  campLeituraTrava();
+  campVoltar(true);
+  campAvisoChave();
+  campRenderKpis();
+  campRenderTabela();
+}
+
+/**
+ * Enquanto nada tiver saído, lembra que o disparo depende de uma chave que
+ * mora no servidor. Some sozinho no primeiro envio bem-sucedido — assim o
+ * aviso não vira enfeite permanente que ninguém mais lê.
+ */
+function campAvisoChave() {
+  const el = document.getElementById('campAviso'); if (!el) return;
+  const jaSaiu = Object.values(CAMP_RESUMO).some(r => r.enviado);
+  if (jaSaiu || !CAMPANHAS.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<b>Nada saiu ainda.</b> O envio é feito pelo servidor, não por este navegador — ' +
+    'a chave da SendGrid fica guardada no Supabase e nunca entra neste arquivo, que é público. ' +
+    'Se o primeiro disparo não sair, é sinal de que a chave ainda não foi cadastrada lá.';
+}
+
+function campRenderKpis() {
+  const box = document.getElementById('campKpis'); if (!box) return;
+  let enviados = 0, fila = 0, erros = 0;
+  Object.values(CAMP_RESUMO).forEach(r => {
+    enviados += r.enviado || 0; fila += r.fila || 0; erros += r.erro || 0;
+  });
+  const ativas = CAMPANHAS.filter(c => c.estado === 'agendada' || c.estado === 'enviando').length;
+  box.innerHTML =
+    '<div class="kpi-card"><div class="kpi-num">' + ativas + '</div><div class="kpi-label">Campanhas no ar</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + fila + '</div><div class="kpi-label">Na fila</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + enviados + '</div><div class="kpi-label">Já enviados</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + erros + '</div><div class="kpi-label">Com erro</div></div>';
+}
+
+const campDataRot = v => {
+  if (!v) return '—';
+  const d = new Date(v);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' +
+         d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+};
+
+function campRenderTabela() {
+  const alvo = document.getElementById('campTabela'); if (!alvo) return;
+  if (!CAMPANHAS.length) {
+    alvo.innerHTML = '<div class="camp-vazio"><b>Nenhuma campanha ainda</b>' +
+      'Clique em "Nova campanha" para montar o primeiro disparo.</div>';
+    return;
+  }
+  const ordem = { enviando: 0, agendada: 1, rascunho: 2, pausada: 3, concluida: 4, cancelada: 5 };
+  const lista = CAMPANHAS.slice().sort((a, b) =>
+    (ordem[a.estado] ?? 9) - (ordem[b.estado] ?? 9) ||
+    String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
+
+  alvo.innerHTML = '<table class="camp-tab"><thead><tr>' +
+    '<th>Campanha</th><th>Base</th><th>Quando</th><th>Progresso</th><th>Estado</th>' +
+    '</tr></thead><tbody>' +
+    lista.map(c => {
+      const r = CAMP_RESUMO[c.id] || { total: 0 };
+      const feito = (r.enviado || 0) + (r.pulado || 0);
+      const prog = r.total ? feito + ' de ' + r.total : '—';
+      const erro = r.erro ? ' · <span style="color:#ad3726">' + r.erro + ' com erro</span>' : '';
+      return '<tr onclick="campAbrir(\'' + campEscapa(c.id) + '\')">' +
+        '<td><div class="nome">' + campEscapa(c.nome) + '</div>' +
+          '<div class="sub">' + campEscapa(c.assunto) + '</div></td>' +
+        '<td>' + campEscapa(campPublicoRot(c.publico)) + '</td>' +
+        '<td>' + campDataRot(c.agendada_para) + '</td>' +
+        '<td>' + prog + erro + '</td>' +
+        '<td><span class="camp-selo ' + campEscapa(c.estado) + '">' + campEscapa(c.estado) + '</span></td>' +
+        '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+/* ── navegação entre lista, editor e detalhe ────────────────────────────── */
+
+function campMostrar(qual) {
+  [['campLista', 'lista'], ['campEditor', 'editor'], ['campDetalhe', 'detalhe']].forEach(([el, nome]) => {
+    const d = document.getElementById(el); if (d) d.hidden = nome !== qual;
+  });
+}
+function campVoltar(semRender) {
+  campMostrar('lista');
+  if (!semRender) { campRenderKpis(); campRenderTabela(); }
+}
+
+/* ── editor ─────────────────────────────────────────────────────────────── */
+
+function campNova() {
+  if (!podeEditar(true)) return;
+  const sel = document.getElementById('campPublico');
+  if (sel) sel.innerHTML = CAMP_PUBLICOS.map(p =>
+    '<option value="' + p.k + '">' + campEscapa(p.r) + '</option>').join('');
+
+  const v = id => document.getElementById(id);
+  v('campId').value = '';
+  v('campNome').value = '';
+  v('campPublico').value = 'todos';
+  v('campStatus').value = '';
+  v('campColada').value = '';
+  v('campAssunto').value = '';
+  v('campCorpo').value = '';
+  v('campResponder').value = '';
+  v('campPorHora').value = '60';
+  v('campEdTitulo').textContent = 'Nova campanha';
+
+  /* Padrão: amanhã às 9h. Hora redonda de manhã é quando e-mail B2B é lido,
+     e deixar em branco só faz a pessoa ter que preencher sempre. */
+  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
+  const p = n => String(n).padStart(2, '0');
+  v('campQuando').value = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+                          'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+
+  campPassos = [];
+  campRenderPassos();
+  campContar();
+  campMostrar('editor');
+}
+
+function campAddPasso() {
+  campPassos.push({ dias_apos: campPassos.length ? campPassos[campPassos.length - 1].dias_apos + 3 : 3,
+                    assunto: '', corpo: '' });
+  campRenderPassos();
+}
+function campTiraPasso(i) { campPassos.splice(i, 1); campRenderPassos(); }
+function campMudaPasso(i, campo, valor) {
+  if (!campPassos[i]) return;
+  campPassos[i][campo] = campo === 'dias_apos' ? (parseInt(valor, 10) || 0) : valor;
+}
+
+function campRenderPassos() {
+  const alvo = document.getElementById('campPassos'); if (!alvo) return;
+  alvo.innerHTML = campPassos.map((p, i) =>
+    '<div class="camp-passo">' +
+      '<div class="camp-passo-cab">' +
+        '<b>E-mail ' + (i + 2) + '</b>' +
+        '<span style="font-size:12px;color:var(--text3)">sai</span>' +
+        '<input class="form-input" type="number" min="1" max="365" value="' + (p.dias_apos || 0) + '" ' +
+          'onchange="campMudaPasso(' + i + ',\'dias_apos\',this.value)">' +
+        '<span style="font-size:12px;color:var(--text3)">dias depois do primeiro</span>' +
+        '<button onclick="campTiraPasso(' + i + ')">remover</button>' +
+      '</div>' +
+      '<input class="form-input" type="text" placeholder="Assunto deste e-mail" value="' + campEscapa(p.assunto) + '" ' +
+        'onchange="campMudaPasso(' + i + ',\'assunto\',this.value)">' +
+      '<textarea class="form-input camp-corpo" rows="5" style="margin-top:8px" placeholder="Mensagem deste e-mail" ' +
+        'onchange="campMudaPasso(' + i + ',\'corpo\',this.value)">' + campEscapa(p.corpo) + '</textarea>' +
+    '</div>').join('');
+}
+
+/** Mostra, antes de qualquer disparo, quantas pessoas vão receber. */
+function campContar() {
+  const el = document.getElementById('campConta'); if (!el) return;
+  const d = campDestinatarios(
+    (document.getElementById('campPublico') || {}).value,
+    (document.getElementById('campStatus') || {}).value,
+    (document.getElementById('campColada') || {}).value);
+  const n = d.length;
+  el.className = 'camp-conta' + (n ? '' : ' vazio');
+  if (!n) { el.textContent = 'Nenhum e-mail válido nesta seleção.'; return; }
+  const semNome = d.filter(x => !x.nome).length;
+  el.textContent = n + (n === 1 ? ' pessoa vai receber' : ' pessoas vão receber') +
+    (semNome ? ' · ' + semNome + ' sem nome cadastrado (o {{primeiro_nome}} sai vazio para elas)' : '');
+}
+
+/* ── gravar ─────────────────────────────────────────────────────────────── */
+
+function campLeEditor() {
+  const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  return {
+    id: v('campId'), nome: v('campNome'), publico: v('campPublico'),
+    filtro_status: v('campStatus') || null, lista_colada: v('campColada') || null,
+    assunto: v('campAssunto'), corpo: v('campCorpo'),
+    remetente_nome: v('campDeNome') || 'Flex ON',
+    remetente_email: v('campDeEmail'), responder_para: v('campResponder') || null,
+    por_hora: parseInt(v('campPorHora'), 10) || 60,
+    quando: v('campQuando'),
+  };
+}
+
+function campValida(d, precisaQuando) {
+  if (!d.nome)    { showToast('Dê um nome à campanha'); document.getElementById('campNome').focus(); return false; }
+  if (!d.assunto) { showToast('Escreva o assunto'); document.getElementById('campAssunto').focus(); return false; }
+  if (!d.corpo)   { showToast('Escreva a mensagem'); document.getElementById('campCorpo').focus(); return false; }
+  if (!campEhEmail(d.remetente_email)) { showToast('O e-mail do remetente não parece válido'); return false; }
+  if (precisaQuando && !d.quando) { showToast('Escolha a data e a hora do disparo'); document.getElementById('campQuando').focus(); return false; }
+  return true;
+}
+
+async function campGravar(estado) {
+  const d = campLeEditor();
+  const id = d.id || ('camp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+  const linha = {
+    id: id, nome: d.nome, assunto: d.assunto, corpo: d.corpo,
+    publico: d.publico, filtro_status: d.filtro_status, lista_colada: d.lista_colada,
+    remetente_nome: d.remetente_nome, remetente_email: d.remetente_email,
+    responder_para: d.responder_para, por_hora: d.por_hora, estado: estado,
+    agendada_para: d.quando ? new Date(d.quando).toISOString() : null,
+    criado_por: meuId() || null, atualizado_em: new Date().toISOString(),
+  };
+  const { data, error } = await sb.from('campanhas').upsert(linha, { onConflict: 'id' }).select('id');
+  if (error) { showToast('Erro ao salvar: ' + error.message); return null; }
+  if (!data || !data.length) { showToast('A nuvem recusou gravar a campanha'); return null; }
+
+  await sb.from('campanha_passos').delete().eq('campanha_id', id);
+  if (campPassos.length) {
+    const passos = campPassos.map((p, i) => ({
+      id: id + '_p' + (i + 2), campanha_id: id, ordem: i + 2,
+      dias_apos: p.dias_apos || 1, assunto: p.assunto || d.assunto, corpo: p.corpo || d.corpo,
+    }));
+    const { error: e2 } = await sb.from('campanha_passos').insert(passos);
+    if (e2) { showToast('Campanha salva, mas a cadência falhou: ' + e2.message); }
+  }
+  return { id: id, linha: linha };
+}
+
+async function campSalvarRascunho() {
+  if (!podeEditar(true)) return;
+  const d = campLeEditor();
+  if (!campValida(d, false)) return;
+  const r = await campGravar('rascunho');
+  if (!r) return;
+  showToast('Rascunho salvo');
+  _campCarregado = false;
+  renderCampanhas();
+}
+
+/**
+ * Agenda de verdade: grava a campanha, resolve os destinatários e enche a
+ * fila. É o único ponto do app que cria envio — e ainda assim nada sai daqui:
+ * quem manda é a Edge Function, na hora marcada.
+ */
+async function campAgendar() {
+  if (!podeEditar(true)) return;
+  const d = campLeEditor();
+  if (!campValida(d, true)) return;
+
+  const pessoas = campDestinatarios(d.publico, d.filtro_status, d.lista_colada);
+  if (!pessoas.length) { showToast('Nenhum e-mail válido nesta seleção'); return; }
+
+  const quando = new Date(d.quando);
+  if (isNaN(quando.getTime())) { showToast('Data inválida'); return; }
+
+  const totalEmails = pessoas.length * (1 + campPassos.length);
+  const horas = Math.ceil(totalEmails / (d.por_hora || 60));
+  const ok = confirm(
+    'Agendar o disparo?\n\n' +
+    pessoas.length + ' destinatários\n' +
+    (1 + campPassos.length) + ' e-mail(s) por pessoa = ' + totalEmails + ' envios\n' +
+    'Começa em ' + quando.toLocaleString('pt-BR') + '\n' +
+    'No ritmo de ' + d.por_hora + ' por hora, leva cerca de ' + horas + ' hora(s).\n\n' +
+    'Depois de agendada, a campanha só para se você pausar.');
+  if (!ok) return;
+
+  const r = await campGravar('agendada');
+  if (!r) return;
+
+  const filas = [];
+  const dia = 86400000;
+  pessoas.forEach(p => {
+    filas.push({ campanha_id: r.id, passo: 1, email: p.email, nome: p.nome, empresa: p.empresa,
+                 origem_id: p.origem_id, origem_tabela: p.origem_tabela,
+                 agendado_para: quando.toISOString(), estado: 'fila' });
+    campPassos.forEach((passo, i) => {
+      filas.push({ campanha_id: r.id, passo: i + 2, email: p.email, nome: p.nome, empresa: p.empresa,
+                   origem_id: p.origem_id, origem_tabela: p.origem_tabela,
+                   agendado_para: new Date(quando.getTime() + (passo.dias_apos || 1) * dia).toISOString(),
+                   estado: 'fila' });
+    });
+  });
+
+  /* Em lotes: uma inserção de milhares de linhas estoura o limite da
+     requisição e falha inteira, sem dizer qual parte entrou. */
+  for (let i = 0; i < filas.length; i += 400) {
+    const { error } = await sb.from('campanha_envios').insert(filas.slice(i, i + 400));
+    if (error) {
+      showToast('Erro ao montar a fila: ' + error.message);
+      await sb.from('campanhas').update({ estado: 'rascunho' }).eq('id', r.id);
+      return;
+    }
+  }
+  showToast('Campanha agendada · ' + filas.length + ' envios na fila');
+  _campCarregado = false;
+  renderCampanhas();
+}
+
+/** Teste: um envio só, para a hora atual, sem mexer na campanha. */
+async function campEnviarTeste() {
+  if (!podeEditar(true)) return;
+  const para = (document.getElementById('campTeste') || {}).value;
+  if (!campEhEmail(para)) { showToast('Escreva um e-mail válido para o teste'); return; }
+  const d = campLeEditor();
+  if (!campValida(d, false)) return;
+
+  const r = await campGravar('pausada');   /* pausada: o disparo não pega */
+  if (!r) return;
+  const idTeste = r.id + '_teste';
+  await sb.from('campanhas').upsert({
+    id: idTeste, nome: '[teste] ' + d.nome, assunto: d.assunto, corpo: d.corpo,
+    publico: 'colada', remetente_nome: d.remetente_nome, remetente_email: d.remetente_email,
+    responder_para: d.responder_para, por_hora: 10, estado: 'enviando',
+    agendada_para: new Date().toISOString(), criado_por: meuId() || null,
+  }, { onConflict: 'id' });
+  await sb.from('campanha_envios').upsert({
+    campanha_id: idTeste, passo: 1, email: String(para).trim().toLowerCase(),
+    nome: meuNome(), empresa: 'Flex ON', origem_tabela: 'teste',
+    agendado_para: new Date().toISOString(), estado: 'fila',
+  }, { onConflict: 'campanha_id,passo,email' });
+  showToast('Teste na fila — chega em até 10 minutos');
+}
+
+/* ── detalhe ────────────────────────────────────────────────────────────── */
+
+async function campAbrir(id) {
+  const c = CAMPANHAS.find(x => x.id === id); if (!c) return;
+  document.getElementById('campDetTitulo').textContent = c.nome;
+  document.getElementById('campDetSub').textContent =
+    campPublicoRot(c.publico) + ' · ' + campDataRot(c.agendada_para) + ' · ' + c.por_hora + ' por hora';
+
+  const acoes = document.getElementById('campDetAcoes');
+  const botoes = [];
+  if (!soLeitura()) {
+    if (c.estado === 'agendada' || c.estado === 'enviando')
+      botoes.push('<button class="btn-secondary" onclick="campPausar(\'' + campEscapa(id) + '\')">Pausar</button>');
+    if (c.estado === 'pausada')
+      botoes.push('<button class="btn-primary" onclick="campRetomar(\'' + campEscapa(id) + '\')">Retomar</button>');
+    if (c.estado !== 'concluida')
+      botoes.push('<button class="btn-secondary" onclick="campCancelar(\'' + campEscapa(id) + '\')">Cancelar o que falta</button>');
+  }
+  acoes.innerHTML = botoes.join('');
+
+  const alvo = document.getElementById('campDetTabela');
+  alvo.innerHTML = '<div class="camp-vazio">Carregando...</div>';
+  campMostrar('detalhe');
+
+  const { data, error } = await sb.from('campanha_envios').select('*')
+    .eq('campanha_id', id).order('agendado_para').limit(1000);
+  if (error) { alvo.innerHTML = '<div class="camp-vazio">Erro: ' + campEscapa(error.message) + '</div>'; return; }
+
+  const conta = {};
+  (data || []).forEach(e => { conta[e.estado] = (conta[e.estado] || 0) + 1; });
+  document.getElementById('campDetKpis').innerHTML =
+    '<div class="kpi-card"><div class="kpi-num">' + (conta.enviado || 0) + '</div><div class="kpi-label">Enviados</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + (conta.fila || 0) + '</div><div class="kpi-label">Na fila</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + (conta.erro || 0) + '</div><div class="kpi-label">Com erro</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + (conta.pulado || 0) + '</div><div class="kpi-label">Descadastrados</div></div>';
+
+  alvo.innerHTML = '<table class="camp-tab"><thead><tr>' +
+    '<th>Para</th><th>E-mail</th><th>Quando</th><th>Estado</th>' +
+    '</tr></thead><tbody>' +
+    (data || []).slice(0, 500).map(e =>
+      '<tr style="cursor:default"><td>' + campEscapa(e.nome || '—') +
+        (e.passo > 1 ? ' <span class="sub">· e-mail ' + e.passo + '</span>' : '') + '</td>' +
+      '<td>' + campEscapa(e.email) + '</td>' +
+      '<td>' + campDataRot(e.enviado_em || e.agendado_para) + '</td>' +
+      '<td><span class="camp-selo ' + (e.estado === 'enviado' ? 'concluida' : e.estado === 'erro' ? 'agendada' : 'rascunho') + '">' +
+        campEscapa(e.estado) + '</span>' +
+        (e.erro ? '<div class="sub" style="color:#ad3726">' + campEscapa(String(e.erro).slice(0, 120)) + '</div>' : '') +
+      '</td></tr>').join('') + '</tbody></table>' +
+    ((data || []).length > 500 ? '<div class="camp-dica">Mostrando os 500 primeiros de ' + data.length + '.</div>' : '');
+}
+
+async function campPausar(id) {
+  if (!podeEditar(true)) return;
+  await sb.from('campanhas').update({ estado: 'pausada' }).eq('id', id);
+  showToast('Campanha pausada — o que está na fila não sai');
+  _campCarregado = false; renderCampanhas();
+}
+async function campRetomar(id) {
+  if (!podeEditar(true)) return;
+  await sb.from('campanhas').update({ estado: 'enviando' }).eq('id', id);
+  showToast('Campanha retomada');
+  _campCarregado = false; renderCampanhas();
+}
+async function campCancelar(id) {
+  if (!podeEditar(true)) return;
+  if (!confirm('Cancelar os envios que ainda não saíram?\n\nO que já foi enviado continua enviado.')) return;
+  await sb.from('campanha_envios').update({ estado: 'cancelado' }).eq('campanha_id', id).eq('estado', 'fila');
+  await sb.from('campanhas').update({ estado: 'cancelada' }).eq('id', id);
+  showToast('Envios pendentes cancelados');
+  _campCarregado = false; renderCampanhas();
 }
 
 function calSlug(s) {
