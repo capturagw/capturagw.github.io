@@ -1608,7 +1608,7 @@
   @media (max-width:1100px) { .camp-grade { grid-template-columns:1fr; } }
   .camp-col { display:flex; flex-direction:column; gap:18px; min-width:0; }
 
-  .camp-bloco { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:16px 18px 18px; }
+  .camp-bloco { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:16px 18px 18px; }
   .camp-bloco-t { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
                   color:var(--text3); margin-bottom:12px; }
   .camp-bloco-t small { font-weight:600; text-transform:none; letter-spacing:0; }
@@ -1625,14 +1625,42 @@
   .camp-teste .form-input { width:auto; }
   .camp-corpo { font-family:inherit; line-height:1.6; resize:vertical; }
 
-  .camp-conta { margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--bg2);
+  /* Filtros do público: cada recorte é um bloco com rótulo em cima, chips
+     clicáveis embaixo. Chip ligado inverte fundo e texto — estado visível sem
+     depender de cor só. */
+  .camp-filtro { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+  .camp-chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .camp-chip { font:inherit; font-size:12px; font-weight:600; cursor:pointer;
+    padding:5px 11px; border-radius:999px; border:1px solid var(--border);
+    background:var(--white); color:var(--text2); line-height:1.3; }
+  .camp-chip:hover { border-color:var(--primary); color:var(--primary-h); }
+  .camp-chip.on { background:var(--v2fundo); border-color:var(--v2fundo); color:#fff; }
+  .camp-chip.on:hover { background:#000; border-color:#000; color:#fff; }
+  .camp-chip:focus-visible { outline:2px solid var(--primary-h); outline-offset:2px; }
+  .camp-faixa { display:flex; align-items:center; gap:8px; }
+  .camp-faixa .form-input { flex:1 1 0; min-width:0; }
+  .camp-faixa span { font-size:12px; color:var(--text3); flex:0 0 auto; }
+  .camp-multi { height:auto; padding:6px; }
+  .camp-check { display:flex; align-items:center; gap:8px; margin-top:14px;
+    font-size:13px; color:var(--text2); cursor:pointer; }
+  .camp-check input { width:16px; height:16px; flex:0 0 auto; }
+  .camp-fora { font-size:11px; font-weight:600; color:var(--text3); }
+  .camp-acoes-pub { display:flex; gap:14px; margin-top:8px; }
+  .camp-link { font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+    background:none; border:0; padding:0; color:#ad3726; text-decoration:underline; }
+  .camp-amostra { margin-top:10px; max-height:190px; overflow:auto; font-size:12px;
+    border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--bg); }
+  .camp-amostra div { padding:2px 0; }
+  .camp-amostra span { color:var(--text3); }
+
+  .camp-conta { margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--surface2);
                 font-size:13px; font-weight:700; color:var(--text); }
   .camp-conta.vazio { color:#ad3726; }
 
   .camp-teste { display:flex; gap:8px; margin-top:14px; }
   .camp-teste input { flex:1; min-width:0; }
 
-  .camp-passo { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--bg2); }
+  .camp-passo { border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:10px; background:var(--surface2); }
   .camp-passo-cab { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
   .camp-passo-cab b { font-size:13px; }
   .camp-passo-cab input[type=number] { width:70px; display:inline-block; flex:0 0 auto; }
@@ -1644,13 +1672,13 @@
   .camp-aviso b { font-weight:800; }
 
   .camp-tab { width:100%; border-collapse:collapse; background:var(--white);
-              border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+              border:1px solid var(--border); border-radius:14px; overflow:hidden; }
   .camp-tab th { text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase;
-                 color:var(--text3); padding:11px 14px; border-bottom:1px solid var(--line); font-weight:800; }
-  .camp-tab td { padding:12px 14px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:middle; }
+                 color:var(--text3); padding:11px 14px; border-bottom:1px solid var(--border); font-weight:800; }
+  .camp-tab td { padding:12px 14px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle; }
   .camp-tab tr:last-child td { border-bottom:0; }
   .camp-tab tbody tr { cursor:pointer; }
-  .camp-tab tbody tr:hover { background:var(--bg2); }
+  .camp-tab tbody tr:hover { background:var(--surface2); }
   .camp-tab .nome { font-weight:700; }
   .camp-tab .sub { color:var(--text3); font-size:12px; margin-top:2px; }
 
@@ -1664,7 +1692,7 @@
   .camp-selo.cancelada { background:#eceae6; color:#8a877f; }
 
   .camp-vazio { padding:40px 20px; text-align:center; color:var(--text3); font-size:14px;
-                background:var(--white); border:1px solid var(--line); border-radius:14px; }
+                background:var(--white); border:1px solid var(--border); border-radius:14px; }
   .camp-vazio b { display:block; color:var(--text); font-size:15px; margin-bottom:6px; }
   @media (max-width:900px) { #appview-marketing { padding:16px 14px 24px; } }
 
@@ -2762,24 +2790,102 @@ header .header-right{ margin-left:0 !important; }
       <div class="camp-col">
 
         <div class="camp-bloco">
-          <div class="camp-bloco-t">1 · Para quem</div>
+          <div class="camp-bloco-t">1 · Para quem <small id="campResumoTopo"></small></div>
           <label class="form-label" for="campNome">Nome da campanha <small>(só para você se achar depois)</small></label>
           <input class="form-input" id="campNome" type="text" placeholder="Janeiro Branco · base FECOMERCIO">
 
-          <label class="form-label" for="campPublico" style="margin-top:12px">Base</label>
-          <select class="form-input" id="campPublico" onchange="campContar()"></select>
+          <div class="camp-filtro">
+            <label class="form-label">Base <small>(nada marcado = todas)</small></label>
+            <div class="camp-chips" id="campChipBases"></div>
+          </div>
 
-          <label class="form-label" for="campStatus" style="margin-top:12px">Só quem está em <small>(vazio = todos os status)</small></label>
-          <select class="form-input" id="campStatus" onchange="campContar()">
-            <option value="">Todos os status</option>
-            <option>Novo Lead</option><option>Contatado</option>
-            <option>Negociação</option><option>Fechado</option>
-          </select>
+          <div class="camp-filtro">
+            <label class="form-label" for="campSituacao">Cliente</label>
+            <select class="form-input" id="campSituacao" onchange="campLeTela()">
+              <option value="todos">Clientes e não clientes</option>
+              <option value="clientes">Só clientes ativos</option>
+              <option value="nao_clientes">Só quem ainda não é cliente</option>
+              <option value="negociando">Em negociação</option>
+              <option value="nunca">Nunca contatados</option>
+            </select>
+          </div>
 
-          <label class="form-label" for="campColada" style="margin-top:12px">E-mails colados à mão <small>(somam à base escolhida; um por linha, ou separados por vírgula)</small></label>
-          <textarea class="form-input" id="campColada" rows="4" oninput="campContar()" placeholder="joao@empresa.com.br&#10;maria@outra.com.br"></textarea>
+          <div class="camp-filtro">
+            <label class="form-label">Status no funil <small>(nada marcado = todos; perdido nunca recebe)</small></label>
+            <div class="camp-chips" id="campChipStatus"></div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label">Colaboradores <small>(vidas cadastradas; quem não tem o número fica de fora da faixa)</small></label>
+            <div class="camp-faixa">
+              <input class="form-input" id="campVidasMin" type="number" min="0" placeholder="de" oninput="campLeTela()">
+              <span>a</span>
+              <input class="form-input" id="campVidasMax" type="number" min="0" placeholder="até" oninput="campLeTela()">
+            </div>
+            <div class="camp-chips" style="margin-top:6px">
+              <button type="button" class="camp-chip" onclick="campFaixa(1,10)">1 a 10</button>
+              <button type="button" class="camp-chip" onclick="campFaixa(11,50)">11 a 50</button>
+              <button type="button" class="camp-chip" onclick="campFaixa(51,100)">51 a 100</button>
+              <button type="button" class="camp-chip" onclick="campFaixa(101,null)">mais de 100</button>
+              <button type="button" class="camp-chip" onclick="campFaixa(null,null)">qualquer</button>
+            </div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label" for="campSetores">Ramo <small>(segure Ctrl ou Cmd para marcar vários)</small></label>
+            <select class="form-input camp-multi" id="campSetores" multiple size="6" onchange="campLeTela()"></select>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label">Região</label>
+            <div class="camp-chips" id="campChipRegioes"></div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label">Serviço contratado</label>
+            <div class="camp-chips" id="campChipPacotes"></div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label">Entrou na base</label>
+            <div class="camp-faixa">
+              <input class="form-input" id="campEntrouDe" type="date" onchange="campLeTela()">
+              <span>a</span>
+              <input class="form-input" id="campEntrouAte" type="date" onchange="campLeTela()">
+            </div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label">Cliente desde <small>(só quem tem data de entrada registrada)</small></label>
+            <div class="camp-faixa">
+              <input class="form-input" id="campClienteDe" type="date" onchange="campLeTela()">
+              <span>a</span>
+              <input class="form-input" id="campClienteAte" type="date" onchange="campLeTela()">
+            </div>
+          </div>
+
+          <div class="camp-filtro">
+            <label class="form-label" for="campDescanso">Descanso <small>(evita cansar a base)</small></label>
+            <select class="form-input" id="campDescanso" onchange="campLeTela()">
+              <option value="0">Pode mandar para todos</option>
+              <option value="7">Pular quem recebeu nos últimos 7 dias</option>
+              <option value="15">Pular quem recebeu nos últimos 15 dias</option>
+              <option value="30">Pular quem recebeu nos últimos 30 dias</option>
+              <option value="60">Pular quem recebeu nos últimos 60 dias</option>
+            </select>
+          </div>
+
+          <label class="camp-check"><input type="checkbox" id="campParceiros" onchange="campLeTela()"> Incluir também os parceiros SST cadastrados</label>
+
+          <label class="form-label" for="campColada" style="margin-top:12px">E-mails colados à mão <small>(somam ao recorte; um por linha ou separados por vírgula)</small></label>
+          <textarea class="form-input" id="campColada" rows="3" oninput="campLeTela()" placeholder="joao@empresa.com.br&#10;maria@outra.com.br"></textarea>
 
           <div class="camp-conta" id="campConta">—</div>
+          <div class="camp-acoes-pub">
+            <button type="button" class="camp-link" onclick="campVerAmostra()">Ver os 20 primeiros</button>
+            <button type="button" class="camp-link" onclick="campLimparFiltros()">Limpar filtros</button>
+          </div>
+          <div class="camp-amostra" id="campAmostra" hidden></div>
         </div>
 
         <div class="camp-bloco">
@@ -10503,17 +10609,107 @@ let CAMP_RESUMO = {};          /* id da campanha -> contagem por estado */
 let _campCarregado = false;
 let campPassos = [];           /* passos da cadência em edição */
 
+/* ── público: o recorte ─────────────────────────────────────────────────────
+ *
+ * O público deixou de ser uma palavra ("fecomercio") e virou um recorte com
+ * base, situação do cliente, faixa de colaboradores, ramo, região, serviço
+ * contratado e data de entrada. Nada aqui é lista fixa inventada: base, ramo,
+ * status e serviço saem do que está gravado nos leads, então um canal ou um
+ * pacote novo aparece no filtro sozinho.
+ */
+
+/* Rótulos antigos, só para as campanhas já gravadas continuarem legíveis. */
 const CAMP_PUBLICOS = [
-  { k: 'todos',       r: 'Base total — todos os leads com e-mail' },
+  { k: 'todos',       r: 'Base total' },
   { k: 'b2b',         r: 'B2B Privado' },
   { k: 'fecomercio',  r: 'FECOMERCIO' },
   { k: 'residencial', r: 'Residenciais' },
   { k: 'b2g',         r: 'B2G / Licitações' },
   { k: 'parceiros',   r: 'Parceiros SST' },
-  { k: 'clientes',    r: 'Clientes ativos (status Fechado)' },
-  { k: 'colada',      r: 'Só a lista que eu colar' },
+  { k: 'clientes',    r: 'Clientes ativos' },
+  { k: 'colada',      r: 'Lista colada' },
 ];
 const campPublicoRot = k => (CAMP_PUBLICOS.find(x => x.k === k) || { r: k || '—' }).r;
+
+const CAMP_REGIOES = [
+  { k: 'metro_gyn', r: 'Goiânia e região metropolitana' },
+  { k: 'go_int',    r: 'Interior de Goiás' },
+  { k: 'df',        r: 'Brasília / DF' },
+  { k: 'sudeste',   r: 'Sudeste' },
+  { k: 'sul',       r: 'Sul' },
+  { k: 'nordeste',  r: 'Nordeste' },
+  { k: 'norte',     r: 'Norte' },
+  { k: 'co_out',    r: 'Mato Grosso e Mato Grosso do Sul' },
+  { k: 'sem',       r: 'Sem cidade cadastrada' },
+];
+const campRegiaoRot = k => (CAMP_REGIOES.find(x => x.k === k) || { r: k }).r;
+
+const CAMP_UF_REGIAO = {
+  AC:'norte', AP:'norte', AM:'norte', PA:'norte', RO:'norte', RR:'norte', TO:'norte',
+  AL:'nordeste', BA:'nordeste', CE:'nordeste', MA:'nordeste', PB:'nordeste',
+  PE:'nordeste', PI:'nordeste', RN:'nordeste', SE:'nordeste',
+  DF:'df', GO:'go_int', MT:'co_out', MS:'co_out',
+  ES:'sudeste', MG:'sudeste', RJ:'sudeste', SP:'sudeste',
+  PR:'sul', RS:'sul', SC:'sul',
+};
+
+/* Região metropolitana de Goiânia. Separa quem a Lara alcança de carro do
+   interior — que é uma conversa comercial diferente. */
+const CAMP_METRO_GYN = new Set(['goiania','aparecida de goiania','senador canedo',
+  'trindade','goianira','neropolis','hidrolandia','santo antonio de goias','guapo',
+  'abadia de goias','caldazinha','caturai','inhumas','bonfinopolis',
+  'terezopolis de goias','brazabrantes','nova veneza','goianapolis','aragoiania',
+  'bela vista de goias']);
+
+/* Cidades que aparecem na base sem UF ("Goiania", "Sao Paulo - State of Sao
+   Paulo"). Sem este mapa elas cairiam todas em "sem cidade". */
+const CAMP_CIDADE_UF = {
+  'goiania':'GO','anapolis':'GO','rio verde':'GO','catalao':'GO','itumbiara':'GO',
+  'sao paulo':'SP','campinas':'SP','guarulhos':'SP','osasco':'SP','santo andre':'SP',
+  'sao bernardo do campo':'SP','ribeirao preto':'SP','sao jose dos campos':'SP',
+  'sorocaba':'SP','santos':'SP','bauru':'SP','jundiai':'SP',
+  'rio de janeiro':'RJ','sao goncalo':'RJ','niteroi':'RJ','duque de caxias':'RJ',
+  'nova iguacu':'RJ','campos dos goytacazes':'RJ',
+  'belo horizonte':'MG','uberlandia':'MG','contagem':'MG','juiz de fora':'MG',
+  'betim':'MG','uberaba':'MG',
+  'curitiba':'PR','londrina':'PR','maringa':'PR','ponta grossa':'PR',
+  'porto alegre':'RS','caxias do sul':'RS','canoas':'RS','pelotas':'RS',
+  'florianopolis':'SC','joinville':'SC','blumenau':'SC','chapeco':'SC',
+  'brasilia':'DF','campo grande':'MS','dourados':'MS','cuiaba':'MT','varzea grande':'MT',
+  'salvador':'BA','feira de santana':'BA','fortaleza':'CE','recife':'PE',
+  'jaboatao dos guararapes':'PE','natal':'RN','joao pessoa':'PB','maceio':'AL',
+  'aracaju':'SE','teresina':'PI','sao luis':'MA','vitoria':'ES','vila velha':'ES',
+  'serra':'ES','manaus':'AM','belem':'PA','ananindeua':'PA','porto velho':'RO',
+  'palmas':'TO','macapa':'AP','boa vista':'RR','rio branco':'AC',
+};
+
+const campSemAcento = t => String(t == null ? '' : t).toLowerCase()
+  .normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/**
+ * Cidade escrita de qualquer jeito -> região.
+ * A base guarda "Goiânia - GO", "Goiania/GO", "Goiânia" e "Sao Paulo - State
+ * of Sao Paulo" como textos diferentes; aqui os quatro viram uma região só.
+ */
+function campRegiao(cidade) {
+  let t = campSemAcento(cidade).replace(/\s+/g, ' ').trim();
+  if (!t) return 'sem';
+  t = t.replace(/\s*[-\/,]?\s*state of\s+.*$/, '');
+  let uf = '';
+  /* A UF só é aceita depois de um separador ou de um espaço — senão "goiania"
+     teria "ia" lido como sigla e a cidade sairia mutilada. */
+  const m = t.match(/[-\/,]\s*([a-z]{2})\s*$/) || t.match(/\s([a-z]{2})\s*$/);
+  if (m && CAMP_UF_REGIAO[m[1].toUpperCase()]) {
+    uf = m[1].toUpperCase();
+    t = t.slice(0, m.index);
+  }
+  const nome = t.replace(/[-\/,\s]+$/, '').trim();
+  if (!uf && CAMP_CIDADE_UF[nome]) uf = CAMP_CIDADE_UF[nome];
+  /* Município da região metropolitana vale mesmo sem UF escrita ("Senador
+     Canedo"); se veio uma UF e não é GO, a UF manda. */
+  if (CAMP_METRO_GYN.has(nome) && (!uf || uf === 'GO')) return 'metro_gyn';
+  return CAMP_UF_REGIAO[uf] || 'sem';
+}
 
 const campEscapa = t => String(t == null ? '' : t)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -10524,52 +10720,164 @@ const campEscapa = t => String(t == null ? '' : t)
    reescrever a RFC. Quem decide de verdade é a SendGrid. */
 const campEhEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || '').trim());
 
-/** Canal do lead -> balde da campanha. */
-function campBalde(l) {
-  const c = String(l.canal || '');
-  if (c === 'FECOMERCIO') return 'fecomercio';
-  if (c === 'Residencial') return 'residencial';
-  if (c.indexOf('B2G') === 0) return 'b2g';
-  if (c === 'Parceiro' || c === 'Parceria') return 'parceiros';
-  return 'b2b';
+/* Status que nunca recebe campanha, qualquer que seja o recorte. */
+const CAMP_STATUS_FORA = ['Perdido', 'Desqualificado'];
+
+/* O recorte ativo na tela. Fica fora do DOM para o contador, a amostra e o
+   disparo lerem exatamente a mesma coisa. */
+let campF = campFiltrosVazio();
+let campOpc = { bases: [], status: [], setores: [], pacotes: [], regioes: [] };
+let campDescad = new Set();
+let campUltimoEnvio = {};
+
+function campFiltrosVazio() {
+  return { bases: [], status: [], situacao: 'todos', vidasMin: null, vidasMax: null,
+           setores: [], regioes: [], pacotes: [], entrouDe: '', entrouAte: '',
+           clienteDe: '', clienteAte: '', descansoDias: 0, parceiros: false, colada: '' };
+}
+
+/* Supabase devolve no máximo mil linhas por chamada e não avisa quando corta.
+   Então busca de mil em mil até vir uma página incompleta. */
+async function campPaginado(tabela, colunas, ajusta) {
+  const saida = [], passo = 1000;
+  for (let de = 0; ; de += passo) {
+    let q = sb.from(tabela).select(colunas).range(de, de + passo - 1);
+    if (ajusta) q = ajusta(q);
+    const { data, error } = await q;
+    if (error) throw error;
+    saida.push(...(data || []));
+    if (!data || data.length < passo) break;
+  }
+  return saida;
 }
 
 /**
- * Monta a lista de destinatários a partir da base escolhida mais o que foi
- * colado à mão. Deduplica por e-mail: alguém que esteja na base E na lista
- * colada recebe uma vez só — mandar dois iguais é o tipo de coisa que o
- * destinatário marca como spam.
+ * Carrega descadastros e a data do último envio por e-mail. Sem isto o
+ * contador mentiria: mostraria gente que já pediu para sair.
  */
-function campDestinatarios(publico, status, colada) {
+async function campCarregarListas() {
+  try {
+    const d = await campPaginado('descadastros', 'email');
+    campDescad = new Set(d.map(x => String(x.email || '').trim().toLowerCase()));
+  } catch (e) { campDescad = new Set(); }
+  try {
+    const corte = new Date(Date.now() - 120 * 86400000).toISOString();
+    const e = await campPaginado('campanha_envios', 'email, enviado_em',
+      q => q.not('enviado_em', 'is', null).gte('enviado_em', corte));
+    campUltimoEnvio = {};
+    e.forEach(x => {
+      const k = String(x.email || '').trim().toLowerCase();
+      if (!k) return;
+      if (!campUltimoEnvio[k] || x.enviado_em > campUltimoEnvio[k]) campUltimoEnvio[k] = x.enviado_em;
+    });
+  } catch (e) { campUltimoEnvio = {}; }
+}
+
+/** Valores que existem de verdade na base, para montar os filtros. */
+function campMontaOpcoes() {
+  const ls = (typeof leads !== 'undefined' ? leads : []);
+  const uniq = f => [...new Set(ls.map(f).map(x => String(x == null ? '' : x).trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  campOpc = {
+    bases:   uniq(l => l.canal),
+    status:  uniq(l => l.status).filter(s => CAMP_STATUS_FORA.indexOf(s) < 0),
+    setores: uniq(l => l.setor),
+    pacotes: uniq(l => l.pacote),
+    regioes: CAMP_REGIOES.map(r => r.k),
+  };
+}
+
+/** Um lead cabe no recorte? */
+function campCasa(l, f) {
+  if (!l) return false;
+  const st = String(l.status || '');
+  if (CAMP_STATUS_FORA.indexOf(st) >= 0) return false;
+  if (f.bases.length  && f.bases.indexOf(String(l.canal || '')) < 0) return false;
+  if (f.status.length && f.status.indexOf(st) < 0) return false;
+  if (f.situacao === 'clientes'     && st !== 'Fechado') return false;
+  if (f.situacao === 'nao_clientes' && st === 'Fechado') return false;
+  if (f.situacao === 'negociando'   && st !== 'Contatado' && st !== 'Negociação') return false;
+  if (f.situacao === 'nunca'        && (st !== 'Novo Lead' || l.ultima_interacao)) return false;
+  const v = (l.vidas == null || l.vidas === '') ? null : Number(l.vidas);
+  if (f.vidasMin != null && (v == null || v < f.vidasMin)) return false;
+  if (f.vidasMax != null && (v == null || v > f.vidasMax)) return false;
+  if (f.setores.length && f.setores.indexOf(String(l.setor || '').trim()) < 0) return false;
+  if (f.pacotes.length && f.pacotes.indexOf(String(l.pacote || '').trim()) < 0) return false;
+  if (f.regioes.length && f.regioes.indexOf(campRegiao(l.cidade)) < 0) return false;
+  const dAdd = String(l.data_adicao || '').slice(0, 10);
+  if (f.entrouDe  && (!dAdd || dAdd < f.entrouDe))  return false;
+  if (f.entrouAte && (!dAdd || dAdd > f.entrouAte)) return false;
+  const dEnt = String(l.data_entrada || '').slice(0, 10);
+  if (f.clienteDe  && (!dEnt || dEnt < f.clienteDe))  return false;
+  if (f.clienteAte && (!dEnt || dEnt > f.clienteAte)) return false;
+  return true;
+}
+
+/**
+ * Monta a lista final de destinatários e devolve também o que ficou de fora,
+ * porque "1.200 vão receber" sem dizer que 900 não têm e-mail é um número que
+ * engana. Deduplica por e-mail: mandar dois iguais é o caminho curto para o
+ * destinatário marcar spam.
+ */
+function campDestinatarios(f) {
+  f = f || campFiltrosVazio();
   const vistos = new Set();
-  const saida = [];
-  const juntar = (email, nome, empresa, id, tabela) => {
+  const lista = [];
+  const fora = { semEmail: 0, descad: 0, repetidos: 0, descanso: 0 };
+  const corte = f.descansoDias
+    ? new Date(Date.now() - f.descansoDias * 86400000).toISOString() : null;
+
+  const juntar = (email, nome, empresa, id, tabela, contaFora) => {
     const e = String(email || '').trim().toLowerCase();
-    if (!campEhEmail(e) || vistos.has(e)) return;
+    if (!campEhEmail(e)) { if (contaFora) fora.semEmail++; return; }
+    if (campDescad.has(e)) { if (contaFora) fora.descad++; return; }
+    if (vistos.has(e)) { fora.repetidos++; return; }
+    if (corte && campUltimoEnvio[e] && campUltimoEnvio[e] >= corte) {
+      if (contaFora) fora.descanso++; return;
+    }
     vistos.add(e);
-    saida.push({ email: e, nome: nome || null, empresa: empresa || null,
+    lista.push({ email: e, nome: nome || null, empresa: empresa || null,
                  origem_id: id || null, origem_tabela: tabela || null });
   };
 
-  if (publico === 'parceiros') {
+  (typeof leads !== 'undefined' ? leads : []).forEach(l => {
+    if (!campCasa(l, f)) return;
+    juntar(l.email, l.nome_contato, l.empresa, l.id, 'leads', true);
+  });
+
+  if (f.parceiros) {
     (typeof PARCEIROS_CLOUD !== 'undefined' ? PARCEIROS_CLOUD : []).forEach(p => {
-      if (status && String(p.status || '') !== status) return;
-      juntar(p.email, p.nome, p.nome, p.id, 'parceiros');
-    });
-  } else if (publico !== 'colada') {
-    (typeof leads !== 'undefined' ? leads : []).forEach(l => {
-      if (!l || l.status === 'Desqualificado') return;
-      if (status && l.status !== status) return;
-      if (publico === 'clientes') { if (l.status !== 'Fechado') return; }
-      else if (publico !== 'todos' && campBalde(l) !== publico) return;
-      juntar(l.email, l.nome_contato, l.empresa, l.id, 'leads');
+      juntar(p.email, p.nome, p.nome, p.id, 'parceiros', true);
     });
   }
 
-  /* A lista colada sempre soma, qualquer que seja a base — é assim que se
-     inclui alguém que ainda não está no CRM sem precisar cadastrar antes. */
-  String(colada || '').split(/[\s,;]+/).forEach(e => juntar(e, null, null, null, 'colada'));
-  return saida;
+  /* A lista colada sempre soma, qualquer que seja o recorte — é assim que se
+     inclui alguém que ainda não está no CRM sem cadastrar antes. */
+  String(f.colada || '').split(/[\s,;]+/).forEach(e => juntar(e, null, null, null, 'colada', false));
+  return { lista: lista, fora: fora };
+}
+
+/** Uma linha que descreve o recorte, para a tabela e para o histórico. */
+function campDescricao(f) {
+  const p = [];
+  p.push(f.bases.length ? f.bases.join(' + ') : 'todas as bases');
+  if (f.situacao === 'clientes')     p.push('clientes ativos');
+  if (f.situacao === 'nao_clientes') p.push('ainda não clientes');
+  if (f.situacao === 'negociando')   p.push('em negociação');
+  if (f.situacao === 'nunca')        p.push('nunca contatados');
+  if (f.status.length)  p.push(f.status.join('/'));
+  if (f.vidasMin != null || f.vidasMax != null) {
+    p.push((f.vidasMin != null ? f.vidasMin : 0) + '–' +
+           (f.vidasMax != null ? f.vidasMax : '∞') + ' colab.');
+  }
+  if (f.setores.length) p.push(f.setores.length === 1 ? f.setores[0] : f.setores.length + ' ramos');
+  if (f.regioes.length) p.push(f.regioes.length === 1 ? campRegiaoRot(f.regioes[0]) : f.regioes.length + ' regiões');
+  if (f.pacotes.length) p.push(f.pacotes.join('/'));
+  if (f.entrouDe || f.entrouAte)   p.push('entrou ' + (f.entrouDe || '…') + ' a ' + (f.entrouAte || '…'));
+  if (f.clienteDe || f.clienteAte) p.push('cliente desde ' + (f.clienteDe || '…') + ' a ' + (f.clienteAte || '…'));
+  if (f.parceiros) p.push('+ parceiros SST');
+  if (f.colada)    p.push('+ lista colada');
+  return p.join(' · ');
 }
 
 function campLeituraTrava() {
@@ -10699,15 +11007,9 @@ function campVoltar(semRender) {
 
 function campNova() {
   if (!podeEditar(true)) return;
-  const sel = document.getElementById('campPublico');
-  if (sel) sel.innerHTML = CAMP_PUBLICOS.map(p =>
-    '<option value="' + p.k + '">' + campEscapa(p.r) + '</option>').join('');
-
   const v = id => document.getElementById(id);
   v('campId').value = '';
   v('campNome').value = '';
-  v('campPublico').value = 'todos';
-  v('campStatus').value = '';
   v('campColada').value = '';
   v('campAssunto').value = '';
   v('campCorpo').value = '';
@@ -10724,8 +11026,12 @@ function campNova() {
 
   campPassos = [];
   campRenderPassos();
-  campContar();
+  campLimparFiltros();
   campMostrar('editor');
+
+  /* Descadastros e últimos envios vêm da nuvem; até chegarem o contador já
+     mostra um número, só sem os descontos. Por isso recontar depois. */
+  campCarregarListas().then(campContar);
 }
 
 function campAddPasso() {
@@ -10758,19 +11064,124 @@ function campRenderPassos() {
     '</div>').join('');
 }
 
-/** Mostra, antes de qualquer disparo, quantas pessoas vão receber. */
+/* ── público: a tela ────────────────────────────────────────────────────── */
+
+/* Os chips guardam o índice, não o texto: colar o valor dentro do onclick
+   quebraria em nome com apóstrofo (e abriria porta para injeção). */
+function campChips(campo, valores, rot) {
+  if (!valores.length) return '<div class="camp-dica">Nada cadastrado ainda.</div>';
+  const sel = campF[campo] || [];
+  return valores.map((v, i) =>
+    '<button type="button" class="camp-chip' + (sel.indexOf(v) >= 0 ? ' on' : '') + '"' +
+    ' data-campo="' + campo + '" data-i="' + i + '" onclick="campMarca(this)">' +
+    campEscapa(rot ? rot(v) : v) + '</button>').join('');
+}
+
+function campMarca(btn) {
+  const campo = btn.getAttribute('data-campo');
+  const val = campOpc[campo][parseInt(btn.getAttribute('data-i'), 10)];
+  if (val == null) return;
+  const arr = campF[campo];
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1); else arr.push(val);
+  btn.classList.toggle('on');
+  campContar();
+}
+
+function campRenderPublico() {
+  campMontaOpcoes();
+  const aplica = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
+  aplica('campChipBases',   campChips('bases',   campOpc.bases));
+  aplica('campChipStatus',  campChips('status',  campOpc.status));
+  aplica('campChipRegioes', campChips('regioes', campOpc.regioes, campRegiaoRot));
+  aplica('campChipPacotes', campChips('pacotes', campOpc.pacotes));
+  const s = document.getElementById('campSetores');
+  if (s) {
+    s.innerHTML = campOpc.setores.map((v, i) =>
+      '<option value="' + i + '"' + (campF.setores.indexOf(v) >= 0 ? ' selected' : '') + '>' +
+      campEscapa(v) + '</option>').join('');
+  }
+}
+
+/** Atalhos de faixa de colaboradores — o recorte que a Simone usa todo dia. */
+function campFaixa(de, ate) {
+  campF.vidasMin = de;
+  campF.vidasMax = ate;
+  const a = document.getElementById('campVidasMin'), b = document.getElementById('campVidasMax');
+  if (a) a.value = de == null ? '' : de;
+  if (b) b.value = ate == null ? '' : ate;
+  campContar();
+}
+
+/** Lê da tela os campos que não são chip e recalcula. */
+function campLeTela() {
+  const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const num = id => { const t = v(id).trim(); return t === '' ? null : (parseInt(t, 10) || 0); };
+  campF.situacao     = v('campSituacao') || 'todos';
+  campF.vidasMin     = num('campVidasMin');
+  campF.vidasMax     = num('campVidasMax');
+  campF.entrouDe     = v('campEntrouDe');
+  campF.entrouAte    = v('campEntrouAte');
+  campF.clienteDe    = v('campClienteDe');
+  campF.clienteAte   = v('campClienteAte');
+  campF.descansoDias = parseInt(v('campDescanso'), 10) || 0;
+  campF.colada       = v('campColada');
+  const p = document.getElementById('campParceiros');
+  campF.parceiros = !!(p && p.checked);
+  const s = document.getElementById('campSetores');
+  if (s) campF.setores = [...s.selectedOptions].map(o => campOpc.setores[parseInt(o.value, 10)]).filter(Boolean);
+  campContar();
+}
+
+function campLimparFiltros() {
+  campF = campFiltrosVazio();
+  ['campVidasMin','campVidasMax','campEntrouDe','campEntrouAte','campClienteDe','campClienteAte']
+    .forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  const sit = document.getElementById('campSituacao'); if (sit) sit.value = 'todos';
+  const des = document.getElementById('campDescanso'); if (des) des.value = '0';
+  const par = document.getElementById('campParceiros'); if (par) par.checked = false;
+  campRenderPublico();
+  campContar();
+}
+
+/** Mostra, antes de qualquer disparo, quem recebe e quem ficou de fora. */
 function campContar() {
   const el = document.getElementById('campConta'); if (!el) return;
-  const d = campDestinatarios(
-    (document.getElementById('campPublico') || {}).value,
-    (document.getElementById('campStatus') || {}).value,
-    (document.getElementById('campColada') || {}).value);
-  const n = d.length;
+  const r = campDestinatarios(campF);
+  const n = r.lista.length;
+  const topo = document.getElementById('campResumoTopo');
+  if (topo) topo.textContent = n ? '· ' + n.toLocaleString('pt-BR') + ' na mira' : '';
+
   el.className = 'camp-conta' + (n ? '' : ' vazio');
-  if (!n) { el.textContent = 'Nenhum e-mail válido nesta seleção.'; return; }
-  const semNome = d.filter(x => !x.nome).length;
-  el.textContent = n + (n === 1 ? ' pessoa vai receber' : ' pessoas vão receber') +
-    (semNome ? ' · ' + semNome + ' sem nome cadastrado (o {{primeiro_nome}} sai vazio para elas)' : '');
+  if (!n) {
+    el.textContent = 'Nenhum e-mail válido neste recorte. Afrouxe um filtro ou cole uma lista.';
+  } else {
+    const semNome = r.lista.filter(x => !x.nome).length;
+    const fora = [];
+    if (r.fora.semEmail) fora.push(r.fora.semEmail + ' sem e-mail');
+    if (r.fora.descad)   fora.push(r.fora.descad + ' descadastrados');
+    if (r.fora.descanso) fora.push(r.fora.descanso + ' em descanso');
+    if (r.fora.repetidos) fora.push(r.fora.repetidos + ' repetidos');
+    el.innerHTML = '<b>' + n.toLocaleString('pt-BR') + '</b> ' +
+      (n === 1 ? 'pessoa vai receber' : 'pessoas vão receber') +
+      (fora.length ? '<br><span class="camp-fora">Fora: ' + fora.join(' · ') + '</span>' : '') +
+      (semNome ? '<br><span class="camp-fora">' + semNome +
+        ' sem nome cadastrado — para essas o {{primeiro_nome}} sai vazio</span>' : '') +
+      '<br><span class="camp-fora">' + campEscapa(campDescricao(campF)) + '</span>';
+  }
+  const am = document.getElementById('campAmostra');
+  if (am && !am.hidden) campVerAmostra(true);
+}
+
+function campVerAmostra(manter) {
+  const am = document.getElementById('campAmostra'); if (!am) return;
+  if (am.hidden === false && !manter) { am.hidden = true; return; }
+  const r = campDestinatarios(campF).lista.slice(0, 20);
+  am.hidden = false;
+  am.innerHTML = r.length
+    ? r.map(x => '<div><b>' + campEscapa(x.email) + '</b>' +
+        (x.empresa ? ' <span>' + campEscapa(x.empresa) + '</span>' : '') + '</div>').join('')
+    : '<div>Nada para mostrar.</div>';
 }
 
 /* ── gravar ─────────────────────────────────────────────────────────────── */
@@ -10778,8 +11189,9 @@ function campContar() {
 function campLeEditor() {
   const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   return {
-    id: v('campId'), nome: v('campNome'), publico: v('campPublico'),
-    filtro_status: v('campStatus') || null, lista_colada: v('campColada') || null,
+    id: v('campId'), nome: v('campNome'),
+    publico: campDescricao(campF) || 'base total', filtros: campF,
+    filtro_status: campF.status.join(', ') || null, lista_colada: campF.colada || null,
     assunto: v('campAssunto'), corpo: v('campCorpo'),
     remetente_nome: v('campDeNome') || 'Flex ON',
     remetente_email: v('campDeEmail'), responder_para: v('campResponder') || null,
@@ -10802,7 +11214,8 @@ async function campGravar(estado) {
   const id = d.id || ('camp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
   const linha = {
     id: id, nome: d.nome, assunto: d.assunto, corpo: d.corpo,
-    publico: d.publico, filtro_status: d.filtro_status, lista_colada: d.lista_colada,
+    publico: d.publico, filtros: d.filtros || null,
+    filtro_status: d.filtro_status, lista_colada: d.lista_colada,
     remetente_nome: d.remetente_nome, remetente_email: d.remetente_email,
     responder_para: d.responder_para, por_hora: d.por_hora, estado: estado,
     agendada_para: d.quando ? new Date(d.quando).toISOString() : null,
@@ -10845,7 +11258,7 @@ async function campAgendar() {
   const d = campLeEditor();
   if (!campValida(d, true)) return;
 
-  const pessoas = campDestinatarios(d.publico, d.filtro_status, d.lista_colada);
+  const pessoas = campDestinatarios(campF).lista;
   if (!pessoas.length) { showToast('Nenhum e-mail válido nesta seleção'); return; }
 
   const quando = new Date(d.quando);
