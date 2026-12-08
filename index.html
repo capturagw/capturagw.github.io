@@ -10980,7 +10980,7 @@ function campRenderTabela() {
       const feito = (r.enviado || 0) + (r.pulado || 0);
       const prog = r.total ? feito + ' de ' + r.total : '—';
       const erro = r.erro ? ' · <span style="color:#ad3726">' + r.erro + ' com erro</span>' : '';
-      return '<tr onclick="campAbrir(\'' + campEscapa(c.id) + '\')">' +
+      return '<tr onclick="campLinha(\'' + campEscapa(c.id) + '\')">' +
         '<td><div class="nome">' + campEscapa(c.nome) + '</div>' +
           '<div class="sub">' + campEscapa(c.assunto) + '</div></td>' +
         '<td>' + campEscapa(campPublicoRot(c.publico)) + '</td>' +
@@ -11026,7 +11026,9 @@ function campNova() {
 
   campPassos = [];
   campRenderPassos();
-  campLimparFiltros();
+  campF = campFiltrosVazio();
+  campPintaFiltros();
+  campContar();
   campMostrar('editor');
 
   /* Descadastros e últimos envios vêm da nuvem; até chegarem o contador já
@@ -11134,13 +11136,12 @@ function campLeTela() {
 }
 
 function campLimparFiltros() {
+  /* A lista colada à mão não é filtro: quem clica em "limpar" quer soltar o
+     recorte, não perder os e-mails que digitou. */
+  const colada = campF.colada;
   campF = campFiltrosVazio();
-  ['campVidasMin','campVidasMax','campEntrouDe','campEntrouAte','campClienteDe','campClienteAte']
-    .forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
-  const sit = document.getElementById('campSituacao'); if (sit) sit.value = 'todos';
-  const des = document.getElementById('campDescanso'); if (des) des.value = '0';
-  const par = document.getElementById('campParceiros'); if (par) par.checked = false;
-  campRenderPublico();
+  campF.colada = colada;
+  campPintaFiltros();
   campContar();
 }
 
@@ -11182,6 +11183,141 @@ function campVerAmostra(manter) {
     ? r.map(x => '<div><b>' + campEscapa(x.email) + '</b>' +
         (x.empresa ? ' <span>' + campEscapa(x.empresa) + '</span>' : '') + '</div>').join('')
     : '<div>Nada para mostrar.</div>';
+}
+
+/* ── reabrir para editar ────────────────────────────────────────────────── */
+
+/* Caminho inverso de campLeTela: devolve o recorte salvo para os campos da
+   tela. Sem isto, reabrir um rascunho mostraria os filtros em branco enquanto
+   campF continuava cheio — a tela mentindo sobre quem vai receber. */
+function campPintaFiltros() {
+  const poe = (id, val) => { const e = document.getElementById(id); if (e) e.value = val == null ? '' : val; };
+  poe('campVidasMin',  campF.vidasMin);
+  poe('campVidasMax',  campF.vidasMax);
+  poe('campEntrouDe',  campF.entrouDe);
+  poe('campEntrouAte', campF.entrouAte);
+  poe('campClienteDe', campF.clienteDe);
+  poe('campClienteAte', campF.clienteAte);
+  poe('campSituacao',  campF.situacao || 'todos');
+  poe('campDescanso',  String(campF.descansoDias || 0));
+  poe('campColada',    campF.colada);
+  const par = document.getElementById('campParceiros');
+  if (par) par.checked = !!campF.parceiros;
+  campRenderPublico();
+}
+
+/* O ritmo é um select com quatro opções fixas. Uma campanha gravada com outro
+   valor — versão antiga, ajuste direto no banco — deixaria o campo vazio, e
+   campLeEditor o devolveria como 60 sem ninguém perceber. Encaixa na opção
+   mais próxima e diz que mudou. */
+function campPoeRitmo(valor) {
+  const sel = document.getElementById('campPorHora');
+  if (!sel) return;
+  const alvo = parseInt(valor, 10) || 60;
+  const opcoes = [...sel.options].map(o => parseInt(o.value, 10)).filter(n => !isNaN(n));
+  if (!opcoes.length) return;
+  if (opcoes.indexOf(alvo) >= 0) { sel.value = String(alvo); return; }
+  const perto = opcoes.reduce((a, b) => Math.abs(b - alvo) < Math.abs(a - alvo) ? b : a);
+  sel.value = String(perto);
+  showToast('O ritmo salvo era ' + alvo + ' por hora, que não é mais uma opção — ficou ' + perto);
+}
+
+/* ISO da nuvem para o formato do input datetime-local, no fuso de quem olha.
+   O banco guarda em UTC; passar o ISO cru faria a campanha andar três horas. */
+function campParaInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+         'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* Campanha com fila montada não pode ter o público mexido: a fila já existe
+   com nome e e-mail de cada um, e um recorte novo na tela não a reescreve.
+   Então editar só vale enquanto não há envio nenhum criado. */
+function campSemFila(id) {
+  const r = CAMP_RESUMO[id];
+  return !(r && r.total);
+}
+function campEditavel(c) {
+  return !!c && !soLeitura() &&
+         (c.estado === 'rascunho' || c.estado === 'pausada') && campSemFila(c.id);
+}
+
+/* Clique na linha. Abrir o detalhe de um rascunho só mostrava quatro zeros e
+   uma tabela vazia, então rascunho vai direto para o editor. */
+function campLinha(id) {
+  const c = CAMPANHAS.find(x => x.id === id);
+  if (campEditavel(c)) campEditar(id); else campAbrir(id);
+}
+
+async function campEditar(id) {
+  if (!podeEditar(true)) return;
+  const c = CAMPANHAS.find(x => x.id === id);
+  if (!c) { showToast('Campanha não encontrada'); return; }
+  if (!campSemFila(id)) {
+    showToast('Esta campanha já tem fila montada — cancele o que falta antes de editar');
+    return;
+  }
+
+  const v = alvo => document.getElementById(alvo);
+  v('campId').value       = c.id;
+  v('campNome').value     = c.nome || '';
+  v('campAssunto').value  = c.assunto || '';
+  v('campCorpo').value    = c.corpo || '';
+  v('campDeNome').value   = c.remetente_nome || 'Flex ON';
+  v('campDeEmail').value  = c.remetente_email || '';
+  v('campResponder').value = c.responder_para || '';
+  campPoeRitmo(c.por_hora);
+  v('campQuando').value   = campParaInput(c.agendada_para);
+  v('campEdTitulo').textContent = 'Editar · ' + (c.nome || 'campanha');
+
+  /* Campanha salva antes de a coluna `filtros` existir não tem recorte para
+     reconstruir. Volta vazia, preservando só os e-mails colados à mão — é o
+     que dá para recuperar com honestidade. */
+  const salvos = (c.filtros && typeof c.filtros === 'object') ? c.filtros : null;
+  campF = Object.assign(campFiltrosVazio(), salvos || {});
+  if (!salvos && c.lista_colada) campF.colada = c.lista_colada;
+  ['bases', 'status', 'setores', 'regioes', 'pacotes'].forEach(k => {
+    if (!Array.isArray(campF[k])) campF[k] = [];
+  });
+
+  campMostrar('editor');
+  campPintaFiltros();
+
+  const { data, error } = await sb.from('campanha_passos').select('*')
+    .eq('campanha_id', id).order('ordem');
+  campPassos = error ? [] : (data || []).map(p => ({
+    dias_apos: p.dias_apos || 3, assunto: p.assunto || '', corpo: p.corpo || '',
+  }));
+  if (error) showToast('A cadência não carregou: ' + error.message);
+  campRenderPassos();
+
+  /* Descadastros e últimos envios vêm da nuvem; o contador só fica certo
+     depois deles. */
+  await campCarregarListas();
+  campPintaFiltros();
+  campContar();
+  campAvisaFiltroSumido(salvos);
+}
+
+/* Um valor salvo que saiu da base — base renomeada, pacote descontinuado —
+   continua filtrando sem aparecer como pílula marcada. Aí o contador mostra
+   um número menor sem explicar por quê. Melhor dizer. */
+function campAvisaFiltroSumido(salvos) {
+  if (!salvos) return;
+  const sumidos = [];
+  [['bases', 'base'], ['status', 'status'], ['setores', 'ramo'], ['pacotes', 'serviço']]
+    .forEach(([k, rot]) => {
+      (campF[k] || []).forEach(val => {
+        if ((campOpc[k] || []).indexOf(val) < 0) sumidos.push(rot + ' "' + val + '"');
+      });
+    });
+  if (sumidos.length) {
+    showToast('Filtro salvo que não existe mais na base: ' + sumidos.join(', ') +
+              ' — continua valendo, mas sem pílula marcada');
+  }
 }
 
 /* ── gravar ─────────────────────────────────────────────────────────────── */
@@ -11343,6 +11479,8 @@ async function campAbrir(id) {
   const acoes = document.getElementById('campDetAcoes');
   const botoes = [];
   if (!soLeitura()) {
+    if (campEditavel(c))
+      botoes.push('<button class="btn-primary" onclick="campEditar(\'' + campEscapa(id) + '\')">Editar</button>');
     if (c.estado === 'agendada' || c.estado === 'enviando')
       botoes.push('<button class="btn-secondary" onclick="campPausar(\'' + campEscapa(id) + '\')">Pausar</button>');
     if (c.estado === 'pausada')
