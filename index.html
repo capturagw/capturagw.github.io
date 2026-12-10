@@ -1648,10 +1648,14 @@
   .camp-acoes-pub { display:flex; gap:14px; margin-top:8px; }
   .camp-link { font:inherit; font-size:12px; font-weight:700; cursor:pointer;
     background:none; border:0; padding:0; color:#ad3726; text-decoration:underline; }
-  .camp-amostra { margin-top:10px; max-height:190px; overflow:auto; font-size:12px;
-    border:1px solid var(--border); border-radius:10px; padding:8px 10px; background:var(--bg); }
-  .camp-amostra div { padding:2px 0; }
+  .camp-amostra { margin-top:10px; max-height:360px; overflow:auto; font-size:12px;
+    border:1px solid var(--border); border-radius:10px; padding:0 10px 8px; background:var(--bg); }
+  .camp-amostra .linha { padding:3px 0; border-bottom:1px solid var(--border); }
+  .camp-amostra .linha:last-child { border-bottom:0; }
   .camp-amostra span { color:var(--text3); }
+  .camp-amostra .cab { position:sticky; top:0; background:var(--bg); padding:8px 0 6px;
+    font-weight:800; color:var(--text2); display:flex; gap:10px; align-items:center;
+    justify-content:space-between; border-bottom:1px solid var(--border); }
 
   .camp-conta { margin-top:14px; padding:10px 12px; border-radius:10px; background:var(--surface2);
                 font-size:13px; font-weight:700; color:var(--text); }
@@ -2839,8 +2843,8 @@ header .header-right{ margin-left:0 !important; }
           </div>
 
           <div class="camp-filtro">
-            <label class="form-label">Região</label>
-            <div class="camp-chips" id="campChipRegioes"></div>
+            <label class="form-label" for="campUF">Estado</label>
+            <select class="form-input" id="campUF" onchange="campLeTela()"></select>
           </div>
 
           <div class="camp-filtro">
@@ -2884,7 +2888,7 @@ header .header-right{ margin-left:0 !important; }
 
           <div class="camp-conta" id="campConta">—</div>
           <div class="camp-acoes-pub">
-            <button type="button" class="camp-link" onclick="campVerAmostra()">Ver os 20 primeiros</button>
+            <button type="button" class="camp-link" onclick="campVerLista()">Conferir a lista de quem vai receber</button>
             <button type="button" class="camp-link" onclick="campLimparFiltros()">Limpar filtros</button>
           </div>
           <div class="camp-amostra" id="campAmostra" hidden></div>
@@ -10674,35 +10678,20 @@ const CAMP_PUBLICOS = [
 ];
 const campPublicoRot = k => (CAMP_PUBLICOS.find(x => x.k === k) || { r: k || '—' }).r;
 
-const CAMP_REGIOES = [
-  { k: 'metro_gyn', r: 'Goiânia e região metropolitana' },
-  { k: 'go_int',    r: 'Interior de Goiás' },
-  { k: 'df',        r: 'Brasília / DF' },
-  { k: 'sudeste',   r: 'Sudeste' },
-  { k: 'sul',       r: 'Sul' },
-  { k: 'nordeste',  r: 'Nordeste' },
-  { k: 'norte',     r: 'Norte' },
-  { k: 'co_out',    r: 'Mato Grosso e Mato Grosso do Sul' },
-  { k: 'sem',       r: 'Sem cidade cadastrada' },
-];
-const campRegiaoRot = k => (CAMP_REGIOES.find(x => x.k === k) || { r: k }).r;
-
-const CAMP_UF_REGIAO = {
-  AC:'norte', AP:'norte', AM:'norte', PA:'norte', RO:'norte', RR:'norte', TO:'norte',
-  AL:'nordeste', BA:'nordeste', CE:'nordeste', MA:'nordeste', PB:'nordeste',
-  PE:'nordeste', PI:'nordeste', RN:'nordeste', SE:'nordeste',
-  DF:'df', GO:'go_int', MT:'co_out', MS:'co_out',
-  ES:'sudeste', MG:'sudeste', RJ:'sudeste', SP:'sudeste',
-  PR:'sul', RS:'sul', SC:'sul',
+/* Serve para duas coisas ao mesmo tempo: dizer quais siglas são UF de verdade
+   (senão "goiania" teria "ia" lido como sigla) e dar o nome que aparece na
+   lista de estados. */
+const CAMP_UF_NOME = {
+  AC:'Acre', AL:'Alagoas', AP:'Amapá', AM:'Amazonas', BA:'Bahia', CE:'Ceará',
+  DF:'Distrito Federal', ES:'Espírito Santo', GO:'Goiás', MA:'Maranhão',
+  MT:'Mato Grosso', MS:'Mato Grosso do Sul', MG:'Minas Gerais', PA:'Pará',
+  PB:'Paraíba', PR:'Paraná', PE:'Pernambuco', PI:'Piauí', RJ:'Rio de Janeiro',
+  RN:'Rio Grande do Norte', RS:'Rio Grande do Sul', RO:'Rondônia',
+  RR:'Roraima', SC:'Santa Catarina', SP:'São Paulo', SE:'Sergipe',
+  TO:'Tocantins',
 };
-
-/* Região metropolitana de Goiânia. Separa quem a Lara alcança de carro do
-   interior — que é uma conversa comercial diferente. */
-const CAMP_METRO_GYN = new Set(['goiania','aparecida de goiania','senador canedo',
-  'trindade','goianira','neropolis','hidrolandia','santo antonio de goias','guapo',
-  'abadia de goias','caldazinha','caturai','inhumas','bonfinopolis',
-  'terezopolis de goias','brazabrantes','nova veneza','goianapolis','aragoiania',
-  'bela vista de goias']);
+const campUFRot = k => k === 'sem' ? 'Sem cidade cadastrada'
+                                   : (CAMP_UF_NOME[k] ? CAMP_UF_NOME[k] + ' (' + k + ')' : k);
 
 /* Cidades que aparecem na base sem UF ("Goiania", "Sao Paulo - State of Sao
    Paulo"). Sem este mapa elas cairiam todas em "sem cidade". */
@@ -10724,34 +10713,54 @@ const CAMP_CIDADE_UF = {
   'aracaju':'SE','teresina':'PI','sao luis':'MA','vitoria':'ES','vila velha':'ES',
   'serra':'ES','manaus':'AM','belem':'PA','ananindeua':'PA','porto velho':'RO',
   'palmas':'TO','macapa':'AP','boa vista':'RR','rio branco':'AC',
+  /* Municípios de Goiás que a base escreve sem UF nenhuma. Sem esta lista
+     eles caem em "sem cidade" e somem do recorte por estado — que é
+     justamente o estado onde está quase toda a carteira. */
+  'aparecida de goiania':'GO','senador canedo':'GO','trindade':'GO',
+  'goianira':'GO','neropolis':'GO','hidrolandia':'GO','santo antonio de goias':'GO',
+  'guapo':'GO','abadia de goias':'GO','caldazinha':'GO','caturai':'GO',
+  'inhumas':'GO','bonfinopolis':'GO','terezopolis de goias':'GO',
+  'brazabrantes':'GO','goianapolis':'GO','aragoiania':'GO','bela vista de goias':'GO',
+  'morrinhos':'GO','formosa':'GO','acreuna':'GO','jatai':'GO','silvania':'GO',
+  'posse':'GO','goiatuba':'GO','goianesia':'GO','alexania':'GO','minacu':'GO',
+  'itaruma':'GO','apore':'GO','cristalina':'GO','campo limpo de goias':'GO',
+  'valparaiso de goias':'GO','luziania':'GO','caiaponia':'GO','jandaia':'GO',
 };
 
 const campSemAcento = t => String(t == null ? '' : t).toLowerCase()
   .normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /**
- * Cidade escrita de qualquer jeito -> região.
- * A base guarda "Goiânia - GO", "Goiania/GO", "Goiânia" e "Sao Paulo - State
- * of Sao Paulo" como textos diferentes; aqui os quatro viram uma região só.
+ * Cidade escrita de qualquer jeito -> sigla do estado.
+ * A base guarda "Goiânia - GO", "Goiania/GO", "Goiânia", "Formosa — Goiás" e
+ * "Sao Paulo - State of Sao Paulo" como textos diferentes; aqui todos viram
+ * a mesma UF. Quem não dá para identificar volta 'sem'.
  */
-function campRegiao(cidade) {
+function campUF(cidade) {
   let t = campSemAcento(cidade).replace(/\s+/g, ' ').trim();
   if (!t) return 'sem';
   t = t.replace(/\s*[-\/,]?\s*state of\s+.*$/, '');
   let uf = '';
   /* A UF só é aceita depois de um separador ou de um espaço — senão "goiania"
      teria "ia" lido como sigla e a cidade sairia mutilada. */
-  const m = t.match(/[-\/,]\s*([a-z]{2})\s*$/) || t.match(/\s([a-z]{2})\s*$/);
-  if (m && CAMP_UF_REGIAO[m[1].toUpperCase()]) {
+  const m = t.match(/[-\u2014\/,]\s*([a-z]{2})\s*$/) || t.match(/\s([a-z]{2})\s*$/);
+  if (m && CAMP_UF_NOME[m[1].toUpperCase()]) {
     uf = m[1].toUpperCase();
     t = t.slice(0, m.index);
   }
-  const nome = t.replace(/[-\/,\s]+$/, '').trim();
+  /* As listas da Simone escrevem o estado por extenso ("Formosa — Goiás"). */
+  if (!uf) {
+    const porExtenso = t.match(/[-\u2014\/,]\s*([a-z\s]+)$/);
+    if (porExtenso) {
+      const alvo = porExtenso[1].trim();
+      for (const k in CAMP_UF_NOME) {
+        if (campSemAcento(CAMP_UF_NOME[k]) === alvo) { uf = k; t = t.slice(0, porExtenso.index); break; }
+      }
+    }
+  }
+  const nome = t.replace(/[-\u2014\/,\s]+$/, '').trim();
   if (!uf && CAMP_CIDADE_UF[nome]) uf = CAMP_CIDADE_UF[nome];
-  /* Município da região metropolitana vale mesmo sem UF escrita ("Senador
-     Canedo"); se veio uma UF e não é GO, a UF manda. */
-  if (CAMP_METRO_GYN.has(nome) && (!uf || uf === 'GO')) return 'metro_gyn';
-  return CAMP_UF_REGIAO[uf] || 'sem';
+  return CAMP_UF_NOME[uf] ? uf : 'sem';
 }
 
 const campEscapa = t => String(t == null ? '' : t)
@@ -10769,13 +10778,14 @@ const CAMP_STATUS_FORA = ['Perdido', 'Desqualificado'];
 /* O recorte ativo na tela. Fica fora do DOM para o contador, a amostra e o
    disparo lerem exatamente a mesma coisa. */
 let campF = campFiltrosVazio();
-let campOpc = { bases: [], status: [], setores: [], pacotes: [], regioes: [] };
+let campOpc = { bases: [], status: [], setores: [], pacotes: [], ufs: [] };
+let campOpcUFn = {};
 let campDescad = new Set();
 let campUltimoEnvio = {};
 
 function campFiltrosVazio() {
   return { bases: [], status: [], situacao: 'todos', vidasMin: null, vidasMax: null,
-           setores: [], regioes: [], pacotes: [], entrouDe: '', entrouAte: '',
+           setores: [], ufs: [], pacotes: [], entrouDe: '', entrouAte: '',
            clienteDe: '', clienteAte: '', descansoDias: 0, parceiros: false, colada: '' };
 }
 
@@ -10826,7 +10836,14 @@ function campMontaOpcoes() {
     status:  uniq(l => l.status).filter(s => CAMP_STATUS_FORA.indexOf(s) < 0),
     setores: uniq(l => l.setor),
     pacotes: uniq(l => l.pacote),
-    regioes: CAMP_REGIOES.map(r => r.k),
+    /* Só os estados que existem na base, do mais cheio para o mais vazio:
+       uma lista com 27 siglas, 24 delas zeradas, não ajuda ninguém. */
+    ufs: (() => {
+      const n = {};
+      ls.forEach(l => { const u = campUF(l.cidade); n[u] = (n[u] || 0) + 1; });
+      campOpcUFn = n;
+      return Object.keys(n).sort((a, b) => n[b] - n[a] || campUFRot(a).localeCompare(campUFRot(b), 'pt-BR'));
+    })(),
   };
 }
 
@@ -10846,7 +10863,7 @@ function campCasa(l, f) {
   if (f.vidasMax != null && (v == null || v > f.vidasMax)) return false;
   if (f.setores.length && f.setores.indexOf(String(l.setor || '').trim()) < 0) return false;
   if (f.pacotes.length && f.pacotes.indexOf(String(l.pacote || '').trim()) < 0) return false;
-  if (f.regioes.length && f.regioes.indexOf(campRegiao(l.cidade)) < 0) return false;
+  if (f.ufs.length && f.ufs.indexOf(campUF(l.cidade)) < 0) return false;
   const dAdd = String(l.data_adicao || '').slice(0, 10);
   if (f.entrouDe  && (!dAdd || dAdd < f.entrouDe))  return false;
   if (f.entrouAte && (!dAdd || dAdd > f.entrouAte)) return false;
@@ -10914,7 +10931,7 @@ function campDescricao(f) {
            (f.vidasMax != null ? f.vidasMax : '∞') + ' colab.');
   }
   if (f.setores.length) p.push(f.setores.length === 1 ? f.setores[0] : f.setores.length + ' ramos');
-  if (f.regioes.length) p.push(f.regioes.length === 1 ? campRegiaoRot(f.regioes[0]) : f.regioes.length + ' regiões');
+  if (f.ufs.length) p.push(f.ufs.length === 1 ? campUFRot(f.ufs[0]) : f.ufs.length + ' estados');
   if (f.pacotes.length) p.push(f.pacotes.join('/'));
   if (f.entrouDe || f.entrouAte)   p.push('entrou ' + (f.entrouDe || '…') + ' a ' + (f.entrouAte || '…'));
   if (f.clienteDe || f.clienteAte) p.push('cliente desde ' + (f.clienteDe || '…') + ' a ' + (f.clienteAte || '…'));
@@ -11122,7 +11139,15 @@ function campRenderPublico() {
   const aplica = (id, html) => { const e = document.getElementById(id); if (e) e.innerHTML = html; };
   aplica('campChipBases',   campChips('bases',   campOpc.bases));
   aplica('campChipStatus',  campChips('status',  campOpc.status));
-  aplica('campChipRegioes', campChips('regioes', campOpc.regioes, campRegiaoRot));
+  const uf = document.getElementById('campUF');
+  if (uf) {
+    const marcado = campF.ufs[0] || '';
+    uf.innerHTML = '<option value="">Todos os estados</option>' +
+      campOpc.ufs.map(k =>
+        '<option value="' + campEscapa(k) + '"' + (k === marcado ? ' selected' : '') + '>' +
+        campEscapa(campUFRot(k)) + ' — ' + (campOpcUFn[k] || 0).toLocaleString('pt-BR') +
+        '</option>').join('');
+  }
   aplica('campChipPacotes', campChips('pacotes', campOpc.pacotes));
   const s = document.getElementById('campSetores');
   if (s) {
@@ -11159,6 +11184,10 @@ function campLeTela() {
   campF.parceiros = !!(p && p.checked);
   const s = document.getElementById('campSetores');
   if (s) campF.setores = [...s.selectedOptions].map(o => campOpc.setores[parseInt(o.value, 10)]).filter(Boolean);
+  /* Guardado como lista de um item só: o motor já sabe filtrar por vários
+     estados, então amanhã dá para abrir para seleção múltipla sem mexer nele. */
+  const u = v('campUF');
+  campF.ufs = u ? [u] : [];
   campContar();
 }
 
@@ -11198,18 +11227,39 @@ function campContar() {
       '<br><span class="camp-fora">' + campEscapa(campDescricao(campF)) + '</span>';
   }
   const am = document.getElementById('campAmostra');
-  if (am && !am.hidden) campVerAmostra(true);
+  if (am && !am.hidden) campVerLista(true);
 }
 
-function campVerAmostra(manter) {
+/**
+ * A lista inteira, não uma amostra: antes de disparar para centenas de
+ * pessoas, quem confere precisa poder procurar um nome e achar. Mostra também
+ * de onde veio cada endereço, porque "colada" e "leads" se misturam no mesmo
+ * recorte e a origem é o que explica um endereço inesperado.
+ */
+function campVerLista(manter) {
   const am = document.getElementById('campAmostra'); if (!am) return;
   if (am.hidden === false && !manter) { am.hidden = true; return; }
-  const r = campDestinatarios(campF).lista.slice(0, 20);
+  const r = campDestinatarios(campF).lista;
   am.hidden = false;
-  am.innerHTML = r.length
-    ? r.map(x => '<div><b>' + campEscapa(x.email) + '</b>' +
-        (x.empresa ? ' <span>' + campEscapa(x.empresa) + '</span>' : '') + '</div>').join('')
-    : '<div>Nada para mostrar.</div>';
+  if (!r.length) { am.innerHTML = '<div class="linha">Nada para mostrar.</div>'; return; }
+  const ROT = { leads: 'CRM', parceiros: 'parceiro', colada: 'colada' };
+  am.innerHTML =
+    '<div class="cab"><span>' + r.length.toLocaleString('pt-BR') +
+      ' ' + (r.length === 1 ? 'endereço' : 'endereços') + '</span>' +
+      '<button type="button" class="camp-link" onclick="campCopiaLista()">Copiar</button></div>' +
+    r.map((x, i) => '<div class="linha">' + (i + 1) + '. <b>' + campEscapa(x.email) + '</b>' +
+      (x.empresa ? ' <span>' + campEscapa(x.empresa) + '</span>' : '') +
+      ' <span>· ' + campEscapa(ROT[x.origem_tabela] || x.origem_tabela || '—') + '</span>' +
+      '</div>').join('');
+}
+
+/** Para conferir fora da tela, numa planilha ou num e-mail para a equipe. */
+function campCopiaLista() {
+  const r = campDestinatarios(campF).lista;
+  const txt = r.map(x => [x.email, x.empresa || '', x.origem_tabela || ''].join('\t')).join('\n');
+  navigator.clipboard.writeText(txt)
+    .then(() => showToast(r.length + ' endereços copiados'))
+    .catch(() => showToast('O navegador não deixou copiar'));
 }
 
 /* ── reabrir para editar ────────────────────────────────────────────────── */
@@ -11306,7 +11356,7 @@ async function campEditar(id) {
   const salvos = (c.filtros && typeof c.filtros === 'object') ? c.filtros : null;
   campF = Object.assign(campFiltrosVazio(), salvos || {});
   if (!salvos && c.lista_colada) campF.colada = c.lista_colada;
-  ['bases', 'status', 'setores', 'regioes', 'pacotes'].forEach(k => {
+  ['bases', 'status', 'setores', 'ufs', 'pacotes'].forEach(k => {
     if (!Array.isArray(campF[k])) campF[k] = [];
   });
 
