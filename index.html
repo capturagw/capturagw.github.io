@@ -2073,6 +2073,27 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kc-dono { font-size:10.5px; color: var(--text3); margin-top:6px; }
   .kanban-card.sla-alerta { border-left:3px solid #c2540f; }
   .kanban-vazio { font-size:11.5px; color: var(--text3); padding:14px 4px; text-align:center; }
+
+  /* Funil do Pipeline */
+  .funil-topo { display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:12px; margin:22px 0 14px; }
+  .funil-acoes { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .kanban-col.solta { outline:2px dashed var(--primary); outline-offset:-2px; }
+  .kanban-valor { font-size:11px; font-weight:600; color:var(--text3); margin-top:3px; }
+  .kanban-card[draggable="true"] { cursor:grab; }
+  .kanban-card .kc-emp { font-weight:700; font-size:12.5px; line-height:1.3; }
+  .kanban-card .kc-con { font-size:11.5px; color:var(--text2); margin-top:2px; }
+  .kanban-card .kc-pe { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:7px; }
+  .kc-org { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px;
+    background:var(--surface2); color:var(--text2); }
+  .kc-org.meta   { background:#e7f0fb; color:#2f5f97; }
+  .kc-org.site   { background:#e8f6ef; color:#15704e; }
+  .kc-org.manual { background:#f3eefe; color:#5b3bb0; }
+  .kc-vidas { font-size:10.5px; color:var(--text3); }
+  .banco-topo { margin-bottom:14px; }
+  /* O calendário saiu desta grade e foi para a Fila de hoje; sem isto o card
+     de metas ficava com meia tela de vazio ao lado. */
+  #appview-pipeline .cover-grid { grid-template-columns: 1fr; }
   #fecKanban { display:flex; gap:12px; overflow-x:auto; padding-bottom:10px; align-items:flex-start; }
   #fecKanban .kanban-col { min-width:260px; flex:1 1 260px; }
 
@@ -2277,12 +2298,13 @@ header .header-right{ margin-left:0 !important; }
   <button class="v2nv" id="v2nv-quentes" onclick="switchAppView('quentes')">Radar<b id="v2c-quentes"></b></button>
   <div class="v2gp" id="v2gp-prospeccao"><i></i><span>Prospecção</span></div>
   <button class="v2nv" id="v2nv-pipeline" onclick="switchAppView('pipeline')">Pipeline<b id="v2c-pipeline"></b></button>
+  <button class="v2nv" id="v2nv-banco" onclick="switchAppView('banco')">Banco de leads<b id="v2c-banco"></b></button>
+  <button class="v2nv" id="v2nv-residenciais" onclick="switchAppView('residenciais')">Residenciais<b id="v2c-res"></b></button>
+  <button class="v2nv" id="v2nv-parceiros" onclick="switchAppView('parceiros')">Parceiros<b id="v2c-parc"></b></button>
   <button class="v2nv" id="v2nv-b2g" onclick="switchAppView('b2g')">Licitações<b id="v2c-b2g"></b></button>
   <button class="v2nv" id="v2nv-desq" onclick="switchAppView('desq')">Desqualificados<b id="v2c-desq"></b></button>
   <div class="v2gp" id="v2gp-carteira"><i></i><span>Carteira</span></div>
   <button class="v2nv" id="v2nv-fecomercio" onclick="switchAppView('fecomercio')">FECOMERCIO<b id="v2c-fec"></b></button>
-  <button class="v2nv" id="v2nv-residenciais" onclick="switchAppView('residenciais')">Residenciais<b id="v2c-res"></b></button>
-  <button class="v2nv" id="v2nv-parceiros" onclick="switchAppView('parceiros')">Parceiros<b id="v2c-parc"></b></button>
   <button class="v2nv" id="v2nv-ativos" onclick="switchAppView('ativos')">Clientes ativos<b id="v2c-ativos"></b></button>
   <div class="v2gp" id="v2gp-gestao"><i></i><span>Gestão</span></div>
   <button class="v2nv" id="v2nv-gestao" onclick="switchAppView('gestao')">Indicadores</button>
@@ -2312,7 +2334,6 @@ header .header-right{ margin-left:0 !important; }
       <button class="btn-secondary" onclick="openInbox()"><svg class="ic"><use href="#i-inbox"/></svg> Novos Leads</button>
       <div class="inbox-badge" id="inboxBadge" style="display:none">0</div>
     </div>
-    <button class="btn-secondary" id="btnDedupe" onclick="dedupeLeads(false)" title="Remover leads duplicados (local e nuvem)" style="display:none"><svg class="ic"><use href="#i-trash"/></svg> Limpar duplicados</button>
     <div class="user-chip">
       <div class="ava">GW</div>
       <div class="who"><b>Giovanna Willwohl</b><span>Coord. Operacional</span></div>
@@ -2357,10 +2378,10 @@ header .header-right{ margin-left:0 !important; }
 </section>
 
 <div class="kpi-bar">
-  <div class="kpi-card"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-label">Total no Pipeline</div><div class="kpi-trend" id="trendTotal"></div></div>
+  <div class="kpi-card"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-label">Total no funil</div><div class="kpi-trend" id="trendTotal"></div></div>
   <div class="kpi-card"><div class="kpi-num" id="kpiContatado">0</div><div class="kpi-label">Contatados</div></div>
-  <div class="kpi-card orange"><div class="kpi-num" id="kpiProposta">0</div><div class="kpi-label">Propostas Enviadas</div></div>
-  <div class="kpi-card green"><div class="kpi-num" id="kpiFechado">0</div><div class="kpi-label">Fechados</div><div class="kpi-trend" id="trendFechado"></div></div>
+  <div class="kpi-card orange"><div class="kpi-num" id="kpiProposta">0</div><div class="kpi-label">Proposta / negociação</div></div>
+  <div class="kpi-card green"><div class="kpi-num" id="kpiFechado">0</div><div class="kpi-label">Ganhos</div><div class="kpi-trend" id="trendFechado"></div></div>
   <div class="kpi-card green"><div class="kpi-num" id="kpiValor">R$0</div><div class="kpi-label">Previsão ponderada (pipeline)</div></div>
 </div>
 
@@ -2381,20 +2402,29 @@ header .header-right{ margin-left:0 !important; }
       <div id="metaIndividualBody"></div>
     </div>
   </div>
-  <div class="cover-card">
-    <div class="cover-hd"><span class="t" id="calTitulo">Resumo do mês</span></div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend">
-      <span><i class="cd-reun" style="background:#8a93a8"></i>Reuniões</span>
-      <span><i class="cd-lic" style="background:#5b8fd0"></i>Licitações</span>
-      <span><i class="cd-cad" style="background:#9b6cff"></i>Cadência</span>
-      <span><i class="cd-prop" style="background:var(--primary)"></i>Propostas</span>
-      <span><i class="cd-cont" style="background:#f0a35a"></i>Contatos</span>
-      <span><i class="cd-fech" style="background:#1f9d6b"></i>Fechados</span>
-    </div>
-  </div>
 </div>
 
+<div class="funil-topo">
+  <div>
+    <div class="section-title"><svg class="ic"><use href="#i-bolt"/></svg> Funil</div>
+    <div class="section-sub" id="funilSub">—</div>
+  </div>
+  <div class="funil-acoes">
+    <select class="filter" id="funilDono" onchange="renderFunil()"><option value="">Todos os donos</option></select>
+    <select class="filter" id="funilOrigem" onchange="renderFunil()"><option value="">Todas as origens</option></select>
+    <button class="btn-secondary" onclick="abrirNovoLead()"><svg class="ic"><use href="#i-plus"/></svg> Novo lead</button>
+  </div>
+</div>
+<div class="kanban" id="funilKanban"></div>
+
+</div><!-- /appview-pipeline -->
+
+<!-- ═══ VIEW: BANCO DE LEADS (a lista inteira; o funil mora no Pipeline) ═══ -->
+<div class="app-view" id="appview-banco">
+  <div class="banco-topo">
+    <div class="section-title"><svg class="ic"><use href="#i-users"/></svg> Banco de leads</div>
+    <div class="section-sub">Tudo que já entrou na base. Quem está sendo trabalhado aparece também no Pipeline, por etapa do funil.</div>
+  </div>
 <div class="toolbar">
   <div class="search-wrap">
     <span class="search-icon"><svg class="ic"><use href="#i-search"/></svg></span>
@@ -2466,16 +2496,26 @@ header .header-right{ margin-left:0 !important; }
     </table>
     <div id="tablePag"></div>
   </div>
-  <div id="kanbanView" class="kanban" style="display:none"></div>
 </main>
-
-</div><!-- /appview-pipeline -->
+</div><!-- /appview-banco -->
 
 <!-- ═══ VIEW: HOJE (tarefas e cadência) ═══ -->
 <div class="app-view" id="appview-hoje">
   <div class="parceiros-wrap">
     <div class="section-title"><svg class="ic"><use href="#i-cal"/></svg> Suas ações de hoje</div>
     <div class="section-sub">Toques de cadência vencendo e leads esfriando. Faça de cima para baixo — nenhum lead fica para trás.</div>
+  <div class="cover-card" style="margin-bottom:16px">
+    <div class="cover-hd"><span class="t" id="calTitulo">Resumo do mês</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><i class="cd-reun" style="background:#8a93a8"></i>Reuniões</span>
+      <span><i class="cd-lic" style="background:#5b8fd0"></i>Licitações</span>
+      <span><i class="cd-cad" style="background:#9b6cff"></i>Cadência</span>
+      <span><i class="cd-prop" style="background:var(--primary)"></i>Propostas</span>
+      <span><i class="cd-cont" style="background:#f0a35a"></i>Contatos</span>
+      <span><i class="cd-fech" style="background:#1f9d6b"></i>Fechados</span>
+    </div>
+  </div>
     <div class="agenda-semana" id="agendaSemana"></div>
     <div class="reunioes-agenda" id="reunioesAgenda"></div>
     <div class="hoje-stats" id="hojeStats"></div>
@@ -5028,12 +5068,15 @@ function save() {
 
 // ── KPIs ──────────────────────────────────────────────────────────────────────
 function updateKPIs() {
-  const pipe = leads.filter(l => l.canal !== 'FECOMERCIO' && !isQuente(l) && l.status !== 'Desqualificado'); // KPIs refletem a pipeline ativa (FECOMERCIO tem aba própria)
-  const st = s => pipe.filter(l => l.status === s).length;
+  /* O número do topo passou a ser o do FUNIL, não o da base inteira. Dizer
+     "1.686 no pipeline" quando 1.538 estão guardados sem ninguém trabalhando
+     era um número que animava e não significava nada. */
+  const pipe = leads.filter(l => l && l.etapa && l.status !== 'Desqualificado');
+  const et = e => pipe.filter(l => l.etapa === e).length;
   document.getElementById('kpiTotal').textContent = pipe.length;
-  document.getElementById('kpiContatado').textContent = st('Contatado');
-  document.getElementById('kpiProposta').textContent = st('Proposta Enviada');
-  document.getElementById('kpiFechado').textContent = st('Fechado');
+  document.getElementById('kpiContatado').textContent = et('contatado');
+  document.getElementById('kpiProposta').textContent = et('apresentacao') + et('negociacao');
+  document.getElementById('kpiFechado').textContent = et('ganho');
   // Prudente: previsão PONDERADA pela probabilidade de cada etapa (não o ticket cheio de todo lead frio)
   const valor = pipe
     .filter(l => l.status !== 'Perdido' && l.status !== 'Fechado')
@@ -5957,6 +6000,10 @@ async function saveNewLead() {
     cep: document.getElementById('addCep').value.trim() || '',
     notas: document.getElementById('addNotas').value,
     status: 'Novo Lead',
+    /* Cadastro à mão entra no funil já na primeira etapa: quem digita um lead
+       quer vê-lo no Pipeline, não enterrado no banco de leads. */
+    etapa: 'novo',
+    origem: 'manual',
     /* Sem dono a regra `leads_ins` recusa a inserção, e o lead ficava só no
        navegador de quem cadastrou. Quem cadastra assume — é o que a pessoa
        espera ao digitar um lead que ela mesma garimpou. */
@@ -6163,8 +6210,153 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 });
 
 // ══ NAVEGAÇÃO ENTRE VIEWS ════════════════════════════════════════════════════
+/* Escape próprio, e não o campEscapa das Campanhas: aquele é `const` e fica
+   centenas de linhas abaixo: chamá-lo daqui estoura "Cannot access before
+   initialization" no primeiro render. Função declarada sobe; const não. */
+function funilEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ── Funil (Kanban do Pipeline) ──────────────────────────────────────────
+   O Pipeline deixou de ser "a lista de tudo" e virou o funil. A lista
+   completa mora no Banco de leads. O que separa os dois é o campo `etapa`:
+   NULL quer dizer que o lead está guardado, não sendo trabalhado. Sem essa
+   separação, 1.538 leads frios afogavam os 686 que estão em jogo. */
+const FUNIL_ETAPAS = [
+  { k: 'novo',         r: 'Novo lead',               c: 'novo' },
+  { k: 'contatado',    r: 'Contatado',               c: 'contatado' },
+  { k: 'apresentacao', r: 'Apresentação / proposta', c: 'proposta' },
+  { k: 'negociacao',   r: 'Negociação',              c: 'negociacao' },
+  { k: 'ganho',        r: 'Ganho',                   c: 'fechado' },
+];
+const funilRot = k => (FUNIL_ETAPAS.find(e => e.k === k) || { r: k }).r;
+
+/* A etapa manda no status, não o contrário: quem arrasta o card espera que o
+   lead apareça como contatado na lista também. "apresentacao" não tem status
+   próprio na base — fica como Contatado, que é o que ele é. */
+const FUNIL_STATUS = { novo: 'Novo Lead', contatado: 'Contatado',
+  apresentacao: 'Contatado', negociacao: 'Negociação', ganho: 'Fechado' };
+
+const ORIGEM_ROT = { meta: 'Meta Ads', site: 'Formulário do site', manual: 'Cadastro manual' };
+const origemRot = o => ORIGEM_ROT[o] || o || 'Sem origem';
+const origemClasse = o => (o === 'meta' || o === 'site' || o === 'manual') ? o : 'outra';
+
+function funilLeads() {
+  const dono   = (document.getElementById('funilDono')   || {}).value || '';
+  const origem = (document.getElementById('funilOrigem') || {}).value || '';
+  return (typeof leads !== 'undefined' ? leads : []).filter(l =>
+    l && l.etapa &&
+    (!dono   || String(l.dono || '')   === dono) &&
+    (!origem || String(l.origem || '') === origem));
+}
+
+function renderFunil() {
+  const box = document.getElementById('funilKanban'); if (!box) return;
+  funilMontaFiltros();
+  const ls = funilLeads();
+  const porEtapa = {};
+  FUNIL_ETAPAS.forEach(e => porEtapa[e.k] = []);
+  /* Etapa que não existe mais na lista não some do banco: cai em "Novo lead",
+     visível, em vez de virar um lead invisível que ninguém mais acha. */
+  ls.forEach(l => (porEtapa[l.etapa] || porEtapa.novo).push(l));
+
+  box.innerHTML = FUNIL_ETAPAS.map(e => {
+    const col = porEtapa[e.k];
+    const valor = col.reduce((s, l) => s + (Number(l.valor_estimado) || 0), 0);
+    return '<div class="kanban-col" ondragover="funilSobre(event)" ondragleave="funilSai(event)"' +
+      ' ondrop="funilSolta(event, \'' + e.k + '\')" data-etapa="' + e.k + '">' +
+      '<div class="kanban-header ' + e.c + '">' + funilEsc(e.r) +
+        '<span class="kanban-count">' + col.length + '</span>' +
+        (valor ? '<div class="kanban-valor">' + funilMoeda(valor) + '</div>' : '') +
+      '</div>' +
+      '<div class="kanban-body">' +
+        (col.length ? col.map(funilCard).join('') : '<div class="kanban-vazio">Nada aqui.</div>') +
+      '</div></div>';
+  }).join('');
+
+  const sub = document.getElementById('funilSub');
+  if (sub) {
+    const total = ls.length;
+    const ganho = porEtapa.ganho.length;
+    sub.textContent = total
+      ? total.toLocaleString('pt-BR') + ' no funil · ' + ganho + (ganho === 1 ? ' ganho · ' : ' ganhos · ') +
+        (typeof leads !== 'undefined' ? leads.filter(l => l && !l.etapa).length.toLocaleString('pt-BR') : '0') +
+        ' guardados no banco de leads'
+      : 'Nenhum lead no funil com este recorte.';
+  }
+}
+
+function funilCard(l) {
+  const o = String(l.origem || '');
+  return '<div class="kanban-card" draggable="true" ondragstart="funilPega(event, \'' +
+    funilEsc(l.id) + '\')" onclick="openDetail(\'' + funilEsc(l.id) + '\')">' +
+    '<div class="kc-emp">' + funilEsc(l.empresa || 'Sem nome') + '</div>' +
+    (l.nome_contato ? '<div class="kc-con">' + funilEsc(l.nome_contato) + '</div>' : '') +
+    '<div class="kc-pe"><span class="kc-org ' + origemClasse(o) + '">' + funilEsc(origemRot(o)) + '</span>' +
+      (l.vidas ? '<span class="kc-vidas">' + l.vidas + ' colab.</span>' : '') + '</div>' +
+    '</div>';
+}
+
+function funilMontaFiltros() {
+  const ls = (typeof leads !== 'undefined' ? leads : []).filter(l => l && l.etapa);
+  const poe = (id, valores, rotulo, vazio) => {
+    const s = document.getElementById(id); if (!s) return;
+    const atual = s.value;
+    s.innerHTML = '<option value="">' + vazio + '</option>' + valores.map(v =>
+      '<option value="' + funilEsc(v) + '">' + funilEsc(rotulo(v)) + '</option>').join('');
+    s.value = atual;
+  };
+  const donos = [...new Set(ls.map(l => l.dono).filter(Boolean))];
+  poe('funilDono', donos, d => nomeDono(d) || 'Sem dono', 'Todos os donos');
+  const origens = [...new Set(ls.map(l => String(l.origem || '')).filter(Boolean))].sort();
+  poe('funilOrigem', origens, origemRot, 'Todas as origens');
+}
+
+const funilMoeda = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+
+/* ── arrastar e soltar ── */
+let funilArrastando = null;
+function funilPega(ev, id) {
+  funilArrastando = id;
+  try { ev.dataTransfer.setData('text/plain', id); } catch (e) {}
+  ev.dataTransfer.effectAllowed = 'move';
+}
+function funilSobre(ev) { ev.preventDefault(); ev.currentTarget.classList.add('solta'); }
+function funilSai(ev) { ev.currentTarget.classList.remove('solta'); }
+
+async function funilSolta(ev, etapa) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('solta');
+  const id = funilArrastando || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
+  funilArrastando = null;
+  if (!id) return;
+  if (!podeEditar(true)) { renderFunil(); return; }
+  const l = leads.find(x => x.id === id);
+  if (!l || l.etapa === etapa) return;
+
+  const de = l.etapa;
+  l.etapa = etapa;
+  const statusNovo = FUNIL_STATUS[etapa];
+  if (statusNovo && l.status !== statusNovo) {
+    logEvento(l, 'Status', { campo: 'status', de: l.status, para: statusNovo });
+    l.status = statusNovo;
+  }
+  logEvento(l, 'Etapa do funil', { campo: 'etapa', de: funilRot(de), para: funilRot(etapa) });
+  if (etapa !== 'novo' && !l.ultima_interacao) l.ultima_interacao = new Date().toISOString().slice(0, 10);
+
+  save();
+  renderFunil();
+  if (typeof renderLeads === 'function') renderLeads();
+  const ok = await pushLead(l);
+  showToast(ok === false
+    ? 'Movido só aqui: a nuvem recusou a gravação'
+    : funilEsc(l.empresa || 'Lead') + ' → ' + funilRot(etapa));
+}
+
 function switchAppView(view) {
-  ['pipeline','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing','campanhas'].forEach(v => {
+  ['pipeline','banco','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing','campanhas'].forEach(v => {
     const av = document.getElementById('appview-' + v); if (av) av.classList.toggle('active', v === view);
     const at = document.getElementById('apptab-' + v); if (at) at.classList.toggle('active', v === view);
   });
@@ -6177,7 +6369,8 @@ function switchAppView(view) {
   if (view === 'fecomercio') renderFecomercio();
   if (view === 'ativos') renderAtivos();
   if (view === 'financeiro') abrirContasReceber();
-  if (view === 'pipeline') setTimeout(animateKPIs, 60);
+  if (view === 'pipeline') { updateKPIs(); renderFunil(); setTimeout(animateKPIs, 60); }
+  if (view === 'banco') renderLeads();
   if (view === 'repositorio') carregarRepositorio().then(renderRepositorio);
   if (view === 'gestao') renderGestao();
   if (view === 'marketing') renderMarketing();
@@ -8769,7 +8962,7 @@ function startReloadCountdown() {
 
 // ══ NUVEM (Supabase) — login, papéis e sincronização de leads ═════════════════
 let sb = null;
-const LEAD_COLS = ['id','empresa','nome_contato','cargo','email','telefone','site','setor','funcionarios','faturamento','cidade','linkedin_empresa','linkedin_contato','canal','fonte','status','abordagem','prioridade','valor_estimado','pacote','proposta_valor','valor_fechado','reuniao_data','reuniao_link','motivo_desq','notas','cadencia','historico','data_adicao','ultima_interacao','proximo_passo','data_proximo','data_contratacao'];
+const LEAD_COLS = ['id','empresa','nome_contato','cargo','email','telefone','site','setor','funcionarios','faturamento','cidade','linkedin_empresa','linkedin_contato','canal','fonte','status','abordagem','prioridade','valor_estimado','pacote','proposta_valor','valor_fechado','reuniao_data','reuniao_link','motivo_desq','notas','cadencia','historico','data_adicao','ultima_interacao','proximo_passo','data_proximo','data_contratacao','etapa','origem'];
 const _num = v => (v === '' || v === undefined || v === null || isNaN(Number(v))) ? null : Number(v);
 function paraCloud(l) {
   const o = {};
@@ -8839,9 +9032,6 @@ function atualizarHeaderUser() {
   // Financeiro / Contas a Receber: só Giovanna e André (comercial)
   const tabFin = document.getElementById('apptab-financeiro');
   if (tabFin) tabFin.style.display = podeB2G() ? '' : 'none';
-  // Limpar duplicados: só Giovanna
-  const bDed = document.getElementById('btnDedupe');
-  if (bDed) bDed.style.display = souGiovanna() ? '' : 'none';
   const hr = document.querySelector('.header-right');
   if (hr && !document.getElementById('btnSair')) {
     const bs = document.createElement('button'); bs.id = 'btnSenhaHeader'; bs.className = 'btn-sair'; bs.textContent = 'Senha';
@@ -9763,8 +9953,9 @@ function aplicarModoFec() {
 // é arquivo: fica no fim da prospecção, não no topo da tela.
 const V2_MAPA = {
   hoje:        'meudia',     quentes:     'meudia',
-  pipeline:    'prospeccao', b2g:         'prospeccao', desq: 'prospeccao',
-  fecomercio:  'carteira',   residenciais:'carteira',   parceiros:'carteira', ativos:'carteira',
+  pipeline:    'prospeccao', banco:       'prospeccao', b2g:  'prospeccao',
+  desq:        'prospeccao', residenciais:'prospeccao', parceiros:'prospeccao',
+  fecomercio:  'carteira',   ativos:'carteira',
   gestao:      'gestao',     equipe:'gestao', financeiro:'gestao', repositorio:'gestao',
   marketing:   'gestao', campanhas: 'gestao',
 };
