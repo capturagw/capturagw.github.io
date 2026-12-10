@@ -2091,6 +2091,10 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kc-org.manual { background:#f3eefe; color:#5b3bb0; }
   .kc-vidas { font-size:10.5px; color:var(--text3); }
   .banco-topo { margin-bottom:14px; }
+  .funil-paineis { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:16px; margin:4px 0 10px; }
+  .funil-paineis .g-tit { font-size:12.5px; font-weight:700; color:var(--text2);
+    margin-bottom:10px; }
   /* O calendário saiu desta grade e foi para a Fila de hoje; sem isto o card
      de metas ficava com meia tela de vazio ao lado. */
   #appview-pipeline .cover-grid { grid-template-columns: 1fr; }
@@ -2161,7 +2165,19 @@ header .header-right{ margin-left:0 !important; }
 
 #v2rail{ position:fixed; left:0; top:0; bottom:0; width:var(--v2rail); z-index:40;
   background:var(--v2fundo); padding:18px 12px 14px; display:flex; flex-direction:column;
-  overflow-y:auto; overflow-x:hidden; }
+  overflow:hidden; }
+/* Só a lista de abas rola. Antes o rail inteiro rolava e, em tela baixa
+   (ou com uma aba a mais), o menu era cortado no meio e o rodapé com o
+   nome de quem está logado sumia junto — era o "painel lateral cortando".
+   A marca fica em cima, a pessoa em baixo, e o que cresce rola sozinho. */
+.v2scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+  margin:0 -4px; padding:0 4px; }
+.v2scroll::-webkit-scrollbar{ width:7px }
+.v2scroll::-webkit-scrollbar-thumb{ background:#2b3540; border-radius:4px }
+.v2scroll::-webkit-scrollbar-track{ background:transparent }
+/* :not(.v2scroll) porque `#v2rail > *` vence a classe na especificidade e
+   estava zerando o flex:1 da área rolável — o rodapé ia para fora da tela. */
+#v2rail > *:not(.v2scroll){ flex:none; }
 #v2rail::-webkit-scrollbar{ width:7px }
 #v2rail::-webkit-scrollbar-thumb{ background:#2b3540; border-radius:4px }
 #v2rail::-webkit-scrollbar-track{ background:transparent }
@@ -2193,7 +2209,7 @@ header .header-right{ margin-left:0 !important; }
 .v2nv b.al{ color:#161c24; background:#f0a35c; border-radius:20px; padding:1px 7px; font-weight:600 }
 .v2nv.on{ background:var(--primary); color:#fff; font-weight:600 }
 .v2nv.on b{ color:#ffe4e0 }
-.v2me{ margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px 8px 0;
+.v2me{ display:flex; align-items:center; gap:10px; padding:12px 8px 0;
   border-top:1px solid #2b3540; color:#c9cfd6; font-size:12.5px; }
 .v2me small{ display:block; color:#99a2ad; font-size:11px; margin-top:1px }
 .v2me .v2fx{ margin-left:auto; width:58px; height:auto; opacity:.92 }
@@ -2293,8 +2309,9 @@ header .header-right{ margin-left:0 !important; }
   <div class="v2cap">Captura</div>
   <div class="v2capsub">Prospecção e carteira</div>
   <button class="v2busca" onclick="abrirBuscaGlobal()"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#99a2ad" stroke-width="1.6"/><path d="M10.5 10.5 14 14" stroke="#99a2ad" stroke-width="1.6" stroke-linecap="round"/></svg>Buscar<kbd>⌘K</kbd></button>
+  <div class="v2scroll">
   <div class="v2gp" id="v2gp-meudia"><i></i><span>Meu dia</span></div>
-  <button class="v2nv" id="v2nv-hoje" onclick="switchAppView('hoje')">Fila de hoje<b id="v2c-hoje"></b></button>
+  <button class="v2nv" id="v2nv-hoje" onclick="switchAppView('hoje')">Meu ambiente<b id="v2c-hoje"></b></button>
   <button class="v2nv" id="v2nv-quentes" onclick="switchAppView('quentes')">Radar<b id="v2c-quentes"></b></button>
   <div class="v2gp" id="v2gp-prospeccao"><i></i><span>Prospecção</span></div>
   <button class="v2nv" id="v2nv-pipeline" onclick="switchAppView('pipeline')">Pipeline<b id="v2c-pipeline"></b></button>
@@ -2313,6 +2330,7 @@ header .header-right{ margin-left:0 !important; }
   <button class="v2nv" id="v2nv-equipe" onclick="switchAppView('equipe')">Equipe</button>
   <button class="v2nv" id="v2nv-financeiro" onclick="switchAppView('financeiro')">Financeiro</button>
   <button class="v2nv" id="v2nv-repositorio" onclick="switchAppView('repositorio')">Repositório</button>
+  </div>
   <div class="v2me"><div class="v2av" id="v2avatar">GW</div><div><span id="v2nome">Captura</span><small id="v2papel">entre para começar</small></div><img class="v2fx" src="data:image/png;base64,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" alt="Flex ON"></div>
 </aside>
 
@@ -2377,32 +2395,9 @@ header .header-right{ margin-left:0 !important; }
   </div>
 </section>
 
-<div class="kpi-bar">
-  <div class="kpi-card"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-label">Total no funil</div><div class="kpi-trend" id="trendTotal"></div></div>
-  <div class="kpi-card"><div class="kpi-num" id="kpiContatado">0</div><div class="kpi-label">Contatados</div></div>
-  <div class="kpi-card orange"><div class="kpi-num" id="kpiProposta">0</div><div class="kpi-label">Proposta / negociação</div></div>
-  <div class="kpi-card green"><div class="kpi-num" id="kpiFechado">0</div><div class="kpi-label">Ganhos</div><div class="kpi-trend" id="trendFechado"></div></div>
-  <div class="kpi-card green"><div class="kpi-num" id="kpiValor">R$0</div><div class="kpi-label">Previsão ponderada (pipeline)</div></div>
-</div>
 
-<div class="cover-grid">
-  <div class="cover-card" id="metasCard">
-    <div class="cover-hd">
-      <span class="t">Metas do mês</span>
-      <button class="ed" id="metasEditBtn" onclick="toggleMetasEdit()"><svg class="ic" style="width:13px;height:13px"><use href="#i-edit"/></svg> Editar</button>
-    </div>
-    <div id="metasView"></div>
-    <div id="metasEdit" style="display:none">
-      <div class="meta-edit-row"><label>Meta de fechamento (R$/mês)</label><input id="metaFechInput" type="number" placeholder="50000"></div>
-      <div class="meta-edit-row"><label>Meta de propostas enviadas</label><input id="metaPropInput" type="number" placeholder="20"></div>
-      <button class="btn-save" onclick="salvarMetas()">Salvar metas</button>
-    </div>
-    <div class="cover-card" id="metaIndividualCard" style="display:none;margin:14px 0 0;border-top:1px solid var(--border);border-radius:0;padding:14px 0 0;box-shadow:none">
-      <div class="cover-hd"><span class="t">Suas metas (definidas pela liderança)</span></div>
-      <div id="metaIndividualBody"></div>
-    </div>
-  </div>
-</div>
+
+<div class="funil-paineis" id="funilCharts"></div>
 
 <div class="funil-topo">
   <div>
@@ -2502,8 +2497,26 @@ header .header-right{ margin-left:0 !important; }
 <!-- ═══ VIEW: HOJE (tarefas e cadência) ═══ -->
 <div class="app-view" id="appview-hoje">
   <div class="parceiros-wrap">
-    <div class="section-title"><svg class="ic"><use href="#i-cal"/></svg> Suas ações de hoje</div>
-    <div class="section-sub">Toques de cadência vencendo e leads esfriando. Faça de cima para baixo — nenhum lead fica para trás.</div>
+    <div class="section-title"><svg class="ic"><use href="#i-cal"/></svg> Meu ambiente</div>
+    <div class="section-sub">Suas metas, seu mês e os toques de cadência vencendo. Faça de cima para baixo — nenhum lead fica para trás.</div>
+<div class="cover-grid">
+  <div class="cover-card" id="metasCard">
+    <div class="cover-hd">
+      <span class="t">Metas do mês</span>
+      <button class="ed" id="metasEditBtn" onclick="toggleMetasEdit()"><svg class="ic" style="width:13px;height:13px"><use href="#i-edit"/></svg> Editar</button>
+    </div>
+    <div id="metasView"></div>
+    <div id="metasEdit" style="display:none">
+      <div class="meta-edit-row"><label>Meta de fechamento (R$/mês)</label><input id="metaFechInput" type="number" placeholder="50000"></div>
+      <div class="meta-edit-row"><label>Meta de propostas enviadas</label><input id="metaPropInput" type="number" placeholder="20"></div>
+      <button class="btn-save" onclick="salvarMetas()">Salvar metas</button>
+    </div>
+    <div class="cover-card" id="metaIndividualCard" style="display:none;margin:14px 0 0;border-top:1px solid var(--border);border-radius:0;padding:14px 0 0;box-shadow:none">
+      <div class="cover-hd"><span class="t">Suas metas (definidas pela liderança)</span></div>
+      <div id="metaIndividualBody"></div>
+    </div>
+  </div>
+</div>
   <div class="cover-card" style="margin-bottom:16px">
     <div class="cover-hd"><span class="t" id="calTitulo">Resumo do mês</span></div>
     <div class="cal-grid" id="calGrid"></div>
@@ -2979,8 +2992,8 @@ header .header-right{ margin-left:0 !important; }
         </div>
 
         <div class="camp-bloco">
-          <div class="camp-bloco-t">4 · Cadência <small>(opcional)</small></div>
-          <div class="camp-dica" style="margin-top:0">Quem não responder recebe os e-mails abaixo, contados a partir do primeiro envio. Deixe vazio para mandar só uma vez.</div>
+          <div class="camp-bloco-t">4 · Cadência — mais e-mails na mesma campanha <small>(opcional)</small></div>
+          <div class="camp-dica" style="margin-top:0">Os e-mails abaixo saem para <b>todo mundo</b> da seleção, contados a partir do primeiro envio. O Captura ainda não lê respostas, então quem responder continua recebendo — tire a pessoa pelo descadastro ou pause a campanha. Deixe vazio para mandar só uma vez.</div>
           <div id="campPassos"></div>
           <button class="btn-secondary" onclick="campAddPasso()" style="margin-top:10px">+ Adicionar e-mail à cadência</button>
         </div>
@@ -4914,7 +4927,11 @@ function renderReunioes() {
   el.innerHTML = `<div class="reunioes-titulo"><svg class="ic"><use href="#i-chat"/></svg> Sessões estratégicas agendadas <span class="kanban-count">${mostrar.length}</span></div><div class="reunioes-list">${itens}</div>`;
 }
 
-function renderFunil() {
+/* Sobrou do funil antigo, que saiu da tela. Mantido só porque ainda lê
+   STAGE_PROB e serve de referência; renomeado porque dividia o nome com o
+   renderFunil do Kanban novo — duas declarações, e quem vencia era a
+   ordem no arquivo, não a intenção. */
+function renderFunilLegado() {
   if (!document.getElementById('funilStages')) return; // funil removido da UI — no-op seguro
   const base = leads.filter(l => !isQuente(l) && l.status !== 'Desqualificado'); // mesma base do KPI "Total no Pipeline"
   const stages = ['Novo Lead', 'Contatado', 'Proposta Enviada', 'Negociação', 'Fechado'];
@@ -5073,16 +5090,19 @@ function updateKPIs() {
      era um número que animava e não significava nada. */
   const pipe = leads.filter(l => l && l.etapa && l.status !== 'Desqualificado');
   const et = e => pipe.filter(l => l.etapa === e).length;
-  document.getElementById('kpiTotal').textContent = pipe.length;
-  document.getElementById('kpiContatado').textContent = et('contatado');
-  document.getElementById('kpiProposta').textContent = et('apresentacao') + et('negociacao');
-  document.getElementById('kpiFechado').textContent = et('ganho');
+  /* A barra de KPIs saiu do Pipeline, que agora mostra os dois gráficos.
+     updateKPIs continua sendo chamada de renderLeads e de outros pontos,
+     então cada escrita precisa aceitar que o elemento não exista mais. */
+  const põe = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  põe('kpiTotal', pipe.length);
+  põe('kpiContatado', et('contatado'));
+  põe('kpiProposta', et('apresentacao') + et('negociacao'));
+  põe('kpiFechado', et('ganho'));
   // Prudente: previsão PONDERADA pela probabilidade de cada etapa (não o ticket cheio de todo lead frio)
   const valor = pipe
     .filter(l => l.status !== 'Perdido' && l.status !== 'Fechado')
     .reduce((s, l) => s + ((parseInt(l.valor_estimado) || 0) * (STAGE_PROB[l.status] || 0)), 0);
-  document.getElementById('kpiValor').textContent =
-    'R$' + Math.round(valor).toLocaleString('pt-BR');
+  põe('kpiValor', 'R$' + Math.round(valor).toLocaleString('pt-BR'));
 
   // Tendência (últimos 7 dias vs 7 dias anteriores) — calculado a partir de data_adicao / histórico
   const diaMs = 86400000, agora = Date.now();
@@ -6233,6 +6253,11 @@ const FUNIL_ETAPAS = [
 ];
 const funilRot = k => (FUNIL_ETAPAS.find(e => e.k === k) || { r: k }).r;
 
+/* Canais com carteira própria não entram no funil. A FECOMÉRCIO sozinha
+   eram 521 dos 686 leads do Kanban — o funil virava a base inteira e
+   parava de dizer qualquer coisa sobre venda nova. */
+const FUNIL_FORA = new Set(['FECOMERCIO', 'Residencial', 'Parceiro', 'Parceria']);
+
 /* A etapa manda no status, não o contrário: quem arrasta o card espera que o
    lead apareça como contatado na lista também. "apresentacao" não tem status
    próprio na base — fica como Contatado, que é o que ele é. */
@@ -6247,9 +6272,57 @@ function funilLeads() {
   const dono   = (document.getElementById('funilDono')   || {}).value || '';
   const origem = (document.getElementById('funilOrigem') || {}).value || '';
   return (typeof leads !== 'undefined' ? leads : []).filter(l =>
-    l && l.etapa &&
+    l && l.etapa && !FUNIL_FORA.has(l.canal) &&
     (!dono   || String(l.dono || '')   === dono) &&
     (!origem || String(l.origem || '') === origem));
+}
+
+/* Origem agrupada do jeito que a pessoa pensa a chegada do lead, não do
+   jeito que o dado foi gravado. A ordem importa: o primeiro balde que
+   casa é o que vale, e o último casa com tudo. */
+const FUNIL_BALDES = [
+  { k: 'pago',    r: 'Tráfego pago',    casa: o => o === 'meta' || o === 'google' },
+  { k: 'site',    r: 'Site',            casa: o => o === 'site' },
+  { k: 'manual',  r: 'Cadastro manual', casa: o => o === 'manual' || o === 'Cadastro manual' },
+  { k: 'prospec', r: 'Prospecção',      casa: () => true },
+];
+
+function funilGraficos() {
+  const box = document.getElementById('funilCharts'); if (!box) return;
+  /* RAMPA5, CATEGORICA e graficoRosca são declarados mais abaixo no
+     arquivo. No primeiro render, ainda no boot, um `const` daquele bloco
+     está na zona morta e só lê-lo já estoura. typeof não protege const;
+     try/catch protege. Adiar um tick resolve sem duplicar a paleta. */
+  let pronto = true;
+  try { RAMPA5; CATEGORICA; COR_AUSENTE; } catch (e) { pronto = false; }
+  if (!pronto || typeof graficoRosca !== 'function') { setTimeout(funilGraficos, 0); return; }
+
+  const ls = funilLeads();
+  if (!ls.length) {
+    box.innerHTML = '<div class="g-painel"><div class="kanban-vazio">' +
+      'Nenhum lead no funil com este recorte.</div></div>';
+    return;
+  }
+
+  const porEtapa = FUNIL_ETAPAS.map((e, i) => ({
+    nome: e.r, cor: RAMPA5[i],
+    valor: ls.filter(l => l.etapa === e.k).length,
+  }));
+
+  const balde = l => FUNIL_BALDES.find(b => b.casa(String(l.origem || ''))).k;
+  const porOrigem = FUNIL_BALDES.map((b, i) => ({
+    nome: b.r,
+    cor: b.k === 'prospec' ? COR_AUSENTE : CATEGORICA[i],
+    valor: ls.filter(l => balde(l) === b.k).length,
+  }));
+
+  box.innerHTML =
+    '<div class="g-painel"><div class="g-tit">Em que etapa estão</div>' +
+      graficoRosca(porEtapa, { titulo: 'Leads por etapa do funil',
+        centro: String(ls.length), centroRotulo: 'no funil' }) + '</div>' +
+    '<div class="g-painel"><div class="g-tit">De onde chegaram</div>' +
+      graficoRosca(porOrigem, { titulo: 'Leads por origem',
+        centro: String(ls.length), centroRotulo: 'leads' }) + '</div>';
 }
 
 function renderFunil() {
@@ -6276,14 +6349,23 @@ function renderFunil() {
       '</div></div>';
   }).join('');
 
+  funilGraficos();
+
   const sub = document.getElementById('funilSub');
   if (sub) {
     const total = ls.length;
     const ganho = porEtapa.ganho.length;
     sub.textContent = total
-      ? total.toLocaleString('pt-BR') + ' no funil · ' + ganho + (ganho === 1 ? ' ganho · ' : ' ganhos · ') +
-        (typeof leads !== 'undefined' ? leads.filter(l => l && !l.etapa).length.toLocaleString('pt-BR') : '0') +
-        ' guardados no banco de leads'
+      ? (function () {
+          /* O banco é tudo que NÃO está no funil — inclui a FECOMÉRCIO e os
+             demais canais de carteira própria, que têm etapa mas ficam de
+             fora do Kanban. Contar só `!etapa` dizia "1 guardado". */
+          const base = (typeof leads !== 'undefined' ? leads : []);
+          const fora = base.filter(l => l && (!l.etapa || FUNIL_FORA.has(l.canal))).length;
+          return total.toLocaleString('pt-BR') + ' no funil · ' +
+            ganho + (ganho === 1 ? ' ganho · ' : ' ganhos · ') +
+            fora.toLocaleString('pt-BR') + (fora === 1 ? ' fora do funil' : ' fora do funil');
+        })()
       : 'Nenhum lead no funil com este recorte.';
   }
 }
@@ -8098,22 +8180,6 @@ function renderMetas() {
         <div class="meta-pct">${pp}% da meta</div>
       </div>
       ${donut(pp)}
-    </div>
-    <div class="result-strip">
-      <div class="result-box recorrente">
-        <div class="rl"><svg class="ic"><use href="#i-money"/></svg> Receita recorrente ativa</div>
-        <div class="rn">${fmt(mrr)}<span>/mês</span></div>
-      </div>
-      <div class="result-box">
-        <div class="rl">Fechado em ${MESES_BR ? MESES_BR[new Date().getMonth()] : 'este mês'}</div>
-        <div class="rn">${fmt(fechAtingido)}</div>
-        <div class="rs">${nFechMes} negócio(s) no mês atual</div>
-      </div>
-      <div class="result-box anterior">
-        <div class="rl">Mês anterior (${nomeMesAnt})</div>
-        <div class="rn">${fmt(valAnt)}</div>
-        <div class="rs">${fechadosAnt.length} fechado(s) — resultado guardado</div>
-      </div>
     </div>`;
 }
 function toggleMetasEdit() {
