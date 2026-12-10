@@ -1667,9 +1667,6 @@
   .camp-passo-cab button { margin-left:auto; background:none; border:0; color:#ad3726;
                            font-size:12px; font-weight:700; cursor:pointer; }
 
-  .camp-aviso { background:#fff4f1; border:1px solid #f2a399; color:#8e2d1d;
-                border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.55; margin-bottom:18px; }
-  .camp-aviso b { font-weight:800; }
 
   .camp-tab { width:100%; border-collapse:collapse; background:var(--white);
               border:1px solid var(--border); border-radius:14px; overflow:hidden; }
@@ -2772,7 +2769,6 @@ header .header-right{ margin-left:0 !important; }
       </div>
       <button class="btn-primary" id="campBtnNova" onclick="campNova()"><svg class="ic" style="stroke:#fff"><use href="#i-plus"/></svg> Nova campanha</button>
     </div>
-    <div class="camp-aviso" id="campAviso" hidden></div>
     <div class="kpi-bar" id="campKpis" style="margin-bottom:18px"></div>
     <div id="campTabela"></div>
   </div>
@@ -10966,24 +10962,8 @@ async function renderCampanhas() {
   }
   campLeituraTrava();
   campVoltar(true);
-  campAvisoChave();
   campRenderKpis();
   campRenderTabela();
-}
-
-/**
- * Enquanto nada tiver saído, lembra que o disparo depende de uma chave que
- * mora no servidor. Some sozinho no primeiro envio bem-sucedido — assim o
- * aviso não vira enfeite permanente que ninguém mais lê.
- */
-function campAvisoChave() {
-  const el = document.getElementById('campAviso'); if (!el) return;
-  const jaSaiu = Object.values(CAMP_RESUMO).some(r => r.enviado);
-  if (jaSaiu || !CAMPANHAS.length) { el.hidden = true; return; }
-  el.hidden = false;
-  el.innerHTML = '<b>Nada saiu ainda.</b> O envio é feito pelo servidor, não por este navegador — ' +
-    'a chave da SendGrid fica guardada no Supabase e nunca entra neste arquivo, que é público. ' +
-    'Se o primeiro disparo não sair, é sinal de que a chave ainda não foi cadastrada lá.';
 }
 
 function campRenderKpis() {
