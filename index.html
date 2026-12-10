@@ -2000,6 +2000,12 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   body.so-leitura input[type="date"], body.so-leitura textarea {
     opacity:.5; pointer-events:none;
   }
+  body.so-leitura.cal-edita #appview-marketing :is(.btn-primary, select, input[type="date"], textarea),
+  body.so-leitura.cal-edita :is(#pecaModal, #pecaLateral) :is(.btn-primary, select, input[type="date"], textarea) {
+    opacity:1 !important; pointer-events:auto !important;
+  }
+  body.so-leitura.cal-edita .cal-cel { cursor:pointer; }
+  body.so-leitura #senhaModal .btn-primary { opacity:1 !important; pointer-events:auto !important; } /* trocar a própria senha vale para todos */
   .leitura-aviso { display:flex; align-items:center; gap:9px; margin:0 0 14px;
     padding:10px 14px; border-radius:10px; font-size:12.5px; line-height:1.5;
     background: var(--surface2); color: var(--text2); border:1px solid var(--border); }
@@ -3254,18 +3260,19 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
 </div>
 
 <!-- MODAL ALTERAR SENHA -->
-<div class="modal-overlay" id="senhaModal" onclick="if(event.target===this)fecharModalSenha()">
+<div class="modal-overlay" id="senhaModal" onclick="if(event.target===this && !senhaObrigatoria)fecharModalSenha()">
   <div class="modal" style="max-width:400px">
     <div class="modal-header">
-      <span class="modal-title">Alterar senha</span>
-      <button class="modal-close" onclick="fecharModalSenha()">✕</button>
+      <span class="modal-title" id="senhaTitulo">Alterar senha</span>
+      <button class="modal-close" id="senhaFechar" onclick="fecharModalSenha()">✕</button>
     </div>
     <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+      <div id="senhaPrimeiro" style="display:none;font-size:13px;line-height:1.5">Este é o seu primeiro acesso. Crie uma senha só sua para continuar.</div>
       <div style="font-size:12.5px;color:var(--muted)">Conta: <b id="senhaEmail"></b></div>
       <div>
         <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px">Nova senha *</label>
         <div style="position:relative">
-          <input class="filter" id="senhaNova" type="password" placeholder="Mínimo 6 caracteres" style="width:100%;padding-right:38px">
+          <input class="filter" id="senhaNova" type="password" placeholder="Mínimo 8 caracteres" style="width:100%;padding-right:38px">
           <button onclick="toggleSenhaVis('senhaNova',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px">👁</button>
         </div>
       </div>
@@ -3279,7 +3286,7 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
       <div id="senhaMsg" style="font-size:12px;min-height:18px;text-align:center"></div>
     </div>
     <div class="modal-footer" style="display:flex;gap:10px;justify-content:flex-end;padding:16px 20px">
-      <button class="btn-secondary" onclick="fecharModalSenha()">Cancelar</button>
+      <button class="btn-secondary" id="senhaCancelar" onclick="fecharModalSenha()">Cancelar</button>
       <button class="btn-primary" id="senhaBtnSalvar" onclick="salvarSenha()">Salvar senha</button>
     </div>
   </div>
@@ -4241,7 +4248,7 @@ function souGiovanna(){ return meuEmail() === 'giovanna@flexon.fit'; }
  *  trava de interface; a trava de verdade é a RLS no Supabase, que precisa
  *  negar UPDATE para quem tem papel 'leitura'. Enquanto a política não
  *  existir, isto evita o engano, não um usuário mal-intencionado. */
-const PAPEIS = { master:'Master', vendedor:'Vendedor(a)', leitura:'Acompanhamento' };
+const PAPEIS = { master:'Master', vendedor:'Vendedor(a)', marketing:'Marketing', leitura:'Acompanhamento' };
 function meuPapel(){ return (window.CAPTURA.user && window.CAPTURA.user.papel) || 'vendedor'; }
 function souMaster(){ return ['master','admin'].includes(meuPapel()); }
 
@@ -4264,22 +4271,38 @@ async function setPapel(id, papel){
   }
   renderEquipe();
 }
-function soLeitura(){ return meuPapel() === 'leitura'; }
+/** 'marketing' vê tudo e só altera o calendário (10/12/2026). A trava de
+ *  verdade está no Supabase: políticas restritivas com so_leitura()/e_leitura(). */
+function souMarketing(){ return meuPapel() === 'marketing'; }
+function soLeitura(){ return ['leitura','marketing'].includes(meuPapel()); }
 function podeEditar(avisar){
   if (!soLeitura()) return true;
+  if (avisar) showToast(souMarketing()
+    ? 'Seu acesso é do marketing: você vê tudo, mas só altera o calendário.'
+    : 'Seu acesso é de acompanhamento: você vê tudo, mas não altera.');
+  return false;
+}
+/** No calendário, o marketing edita; só o perfil de acompanhamento fica travado. */
+function soLeituraCal(){ return meuPapel() === 'leitura'; }
+function podeEditarCal(avisar){
+  if (!soLeituraCal()) return true;
   if (avisar) showToast('Seu acesso é de acompanhamento: você vê tudo, mas não altera.');
   return false;
 }
 /** Liga a trava de interface e mostra o aviso no topo das telas. */
 function aplicarPermissoes(){
   document.body.classList.toggle('so-leitura', soLeitura());
+  document.body.classList.toggle('cal-edita', souMarketing());
   document.querySelectorAll('.leitura-aviso').forEach(el => el.remove());
   if (!soLeitura()) return;
   document.querySelectorAll('.app-view').forEach(v => {
+    if (souMarketing() && v.id === 'appview-marketing') return;
     const aviso = document.createElement('div');
     aviso.className = 'leitura-aviso';
     aviso.innerHTML = '<svg class="ic" style="width:15px;height:15px;flex:0 0 15px"><use href="#i-id"/></svg>' +
-      '<span><b>Acesso de acompanhamento.</b> Você vê a base inteira e os indicadores; alterações ficam com a equipe.</span>';
+      (souMarketing()
+        ? '<span><b>Acesso do marketing.</b> Aqui você só consulta; as alterações ficam no Calendário.</span>'
+        : '<span><b>Acesso de acompanhamento.</b> Você vê a base inteira e os indicadores; alterações ficam com a equipe.</span>');
     v.insertBefore(aviso, v.firstChild);
   });
 }
@@ -6132,7 +6155,11 @@ function showToast(msg) {
 
 // Fechar modal ao clicar fora
 document.querySelectorAll('.modal-overlay').forEach(el => {
-  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+  el.addEventListener('click', e => {
+    if (e.target !== el) return;
+    if (el.id === 'senhaModal' && typeof senhaObrigatoria !== 'undefined' && senhaObrigatoria) return; // troca obrigatória não fecha
+    el.classList.remove('open');
+  });
 });
 
 // ══ NAVEGAÇÃO ENTRE VIEWS ════════════════════════════════════════════════════
@@ -8761,7 +8788,7 @@ function paraCloud(l) {
   return o;
 }
 async function pushLeads(arr) {
-  if (!sb || !window.CAPTURA.user || !arr.length) return;
+  if (!sb || !window.CAPTURA.user || !arr.length || soLeitura()) return;
   const { error } = await sb.from('leads').upsert(arr.map(paraCloud), { onConflict: 'id' });
   if (error) console.warn('Captura: erro ao salvar na nuvem —', error.message);
 }
@@ -8770,7 +8797,7 @@ let _pushT;
 function cloudSyncLeads() { if (!sb || !window.CAPTURA.user) return; clearTimeout(_pushT); _pushT = setTimeout(() => pushLeads(leads.filter(l => l.dono && l.dono === meuId())), 1200); }
 // Grava UM lead específico via UPDATE — exclui id do payload (PostgREST rejeita pk no SET).
 async function pushLead(l) {
-  if (!sb || !window.CAPTURA.user || !l || !l.id) return;
+  if (!sb || !window.CAPTURA.user || !l || !l.id || soLeitura()) return;
   try {
     /* UPSERT, não UPDATE. Lead criado à mão nasce só no navegador; um UPDATE
        casa zero linhas e devolvia "Lead não encontrado na nuvem", enquanto o
@@ -8876,7 +8903,13 @@ async function aposLogin(session) {
     const { data: pm } = await sb.from('perfis').select('metas').eq('id', session.user.id).single();
     if (pm && pm.metas) metas = pm.metas;
   } catch (e) {}
-  window.CAPTURA.user = { id: session.user.id, email: session.user.email, nome, papel, foto, metas };
+  // primeiro acesso: a senha provisória tem de ser trocada antes de usar o Captura
+  let trocarSenha = false;
+  try {
+    const { data: pt } = await sb.from('perfis').select('trocar_senha').eq('id', session.user.id).single();
+    trocarSenha = !!(pt && pt.trocar_senha);
+  } catch (e) {}
+  window.CAPTURA.user = { id: session.user.id, email: session.user.email, nome, papel, foto, metas, trocarSenha };
   aplicarPermissoes();
   carregarPerfisCache();   // nomes da equipe: usados pelo nomeDono e pelo calendário
 
@@ -8909,6 +8942,7 @@ async function aposLogin(session) {
   await carregarParceiros();
   hideLogin();
   atualizarHeaderUser();
+  if (window.CAPTURA.user.trocarSenha) abrirModalSenha(true);
   populateSetorFilter(); renderLeads(); updateKPIs(); renderPlanodeHoje(); checkAutoInbox(); renderB2G(); renderParceiros(); setTimeout(animateKPIs, 150);
 }
 
@@ -10096,7 +10130,13 @@ async function salvarDoc() {
   switchAppView('repositorio');
 }
 
-function abrirModalSenha() {
+let senhaObrigatoria = false;
+function abrirModalSenha(obrigatoria) {
+  senhaObrigatoria = obrigatoria === true;
+  document.getElementById('senhaTitulo').textContent = senhaObrigatoria ? 'Crie a sua senha' : 'Alterar senha';
+  document.getElementById('senhaPrimeiro').style.display = senhaObrigatoria ? '' : 'none';
+  document.getElementById('senhaFechar').style.display = senhaObrigatoria ? 'none' : '';
+  document.getElementById('senhaCancelar').style.display = senhaObrigatoria ? 'none' : '';
   const u = window.CAPTURA.user;
   document.getElementById('senhaEmail').textContent = u?.email || '';
   document.getElementById('senhaNova').value = '';
@@ -10108,6 +10148,7 @@ function abrirModalSenha() {
 }
 
 function fecharModalSenha() {
+  if (senhaObrigatoria) return;
   document.getElementById('senhaModal').classList.remove('open');
 }
 
@@ -10123,12 +10164,17 @@ async function salvarSenha() {
   const msg     = document.getElementById('senhaMsg');
   const btn     = document.getElementById('senhaBtnSalvar');
   msg.style.color = '#e53e3e';
-  if (nova.length < 6)       { msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+  if (nova.length < 8)       { msg.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
   if (nova !== confirm)      { msg.textContent = 'As senhas não coincidem.'; return; }
   btn.disabled = true; btn.textContent = 'Salvando...';
   const { error } = await sb.auth.updateUser({ password: nova });
   btn.disabled = false; btn.textContent = 'Salvar senha';
   if (error) { msg.textContent = 'Erro: ' + error.message; return; }
+  if (senhaObrigatoria) {
+    await sb.from('perfis').update({ trocar_senha: false }).eq('id', window.CAPTURA.user.id);
+    window.CAPTURA.user.trocarSenha = false;
+    senhaObrigatoria = false;
+  }
   msg.style.color = 'var(--green)';
   msg.textContent = 'Senha alterada com sucesso!';
   setTimeout(fecharModalSenha, 1500);
@@ -10188,6 +10234,7 @@ const CAL_ESTADOS = [
 const CAL_RESPONSAVEIS = [
   { k: 'giovanna', r: 'Giovanna', curto: 'GIO' },
   { k: 'agencia',  r: 'Agência',  curto: 'AGE' },
+  { k: 'gabriele', r: 'Gabriele', curto: 'GAB' },
 ];
 const CAL_CANAIS_SUG = ['Instagram', 'LinkedIn', 'E-mail', 'WhatsApp', 'Google Ads', 'Meta Ads', 'Site', 'Substack'];
 const CAL_MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -10313,7 +10360,7 @@ async function renderMarketing() {
   const rot = document.getElementById('calMesRotulo');
   if (rot) rot.textContent = calRotuloMes(calMesKey);
   const btnNova = document.getElementById('calBtnNova');
-  if (btnNova) btnNova.style.display = soLeitura() ? 'none' : '';
+  if (btnNova) btnNova.style.display = soLeituraCal() ? 'none' : '';
   const leg = document.getElementById('calLegenda');
   if (leg) leg.style.display = calVista === 'visao' ? 'none' : '';
   calRenderKpis();
@@ -10422,7 +10469,7 @@ function calRenderGrade() {
     const mostrar = aberto ? lista : lista.slice(0, 3);
     const resto = lista.length - mostrar.length;
     cels += '<div class="cal-cel' + (lista.length ? ' tem' : '') + (iso === hojeStr2 ? ' hoje' : '') + '"' +
-      ' onclick="calNovaPeca(\'' + iso + '\')" title="' + (soLeitura() ? '' : 'Clique para adicionar uma peça neste dia') + '">' +
+      ' onclick="calNovaPeca(\'' + iso + '\')" title="' + (soLeituraCal() ? '' : 'Clique para adicionar uma peça neste dia') + '">' +
       (lista.length && lista.every(p => p.estado === 'publicada') ? '<span class="marca-feita" title="tudo publicado"></span>' : '') +
       '<div class="num"><span>' + d + '</span>' + (verba ? '<span class="verba">' + calReais(verba) + '</span>' : '') + '</div>' +
       mostrar.map(calChipHTML).join('') +
@@ -10525,7 +10572,7 @@ function calPreencherSelects() {
 }
 
 function calNovaPeca(iso) {
-  if (!podeEditar(true)) return;
+  if (!podeEditarCal(true)) return;
   calPreencherSelects();
   const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
   document.getElementById('pecaTitulo').textContent = 'Nova peça';
@@ -10555,7 +10602,7 @@ function abrirPecaCal(id) {
   const v = (el, val) => { const e = document.getElementById(el); if (e) e.value = val == null ? '' : val; };
   document.getElementById('pecaTitulo').textContent = p.titulo || 'Peça';
   document.getElementById('pecaSub').textContent = [p.canal, p.formato].filter(Boolean).join(' · ');
-  document.getElementById('pecaExcluir').style.display = soLeitura() ? 'none' : '';
+  document.getElementById('pecaExcluir').style.display = soLeituraCal() ? 'none' : '';
   v('pecaId', p.id);
   v('pecaNome', p.titulo); v('pecaData', String(p.data || '').slice(0,10)); v('pecaPrazo', String(p.prazo || '').slice(0,10));
   v('pecaDono', p.responsavel || ''); v('pecaEstado', p.estado || 'planejada');
@@ -11548,7 +11595,7 @@ function calSlug(s) {
 }
 
 async function calSalvarPeca() {
-  if (!podeEditar(true)) return;
+  if (!podeEditarCal(true)) return;
   const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const titulo = val('pecaNome');
   const data = val('pecaData');
@@ -11616,7 +11663,7 @@ async function calSalvarPeca() {
 }
 
 async function calExcluirPeca() {
-  if (!podeEditar(true)) return;
+  if (!podeEditarCal(true)) return;
   const id = document.getElementById('pecaId').value;
   const p = CALENDARIO.find(x => x.id === id); if (!p) return;
   if (!confirm('Excluir a peça "' + (p.titulo || '') + '"? Isso não pode ser desfeito.')) return;
@@ -11722,7 +11769,7 @@ function abrirPainelPeca(id) {
                (e.nome ? ' · ' + calEscapa(e.nome) : '') + '</span></div>';
       }).join('') + '</div></div>' : '');
 
-  document.getElementById('plPe').innerHTML = soLeitura() ? ''
+  document.getElementById('plPe').innerHTML = soLeituraCal() ? ''
     : '<button class="cal-hoje" onclick="editarPecaDoPainel()">Editar peça</button>' +
       (p.estado === 'publicada'
         ? '<button class="btn-primary" onclick="marcarPublicada(false)">Reabrir</button>'
@@ -11747,7 +11794,7 @@ function editarPecaDoPainel() {
 
 /** Atalho do painel: o estado que mais muda é "virou publicada". */
 async function marcarPublicada(sim) {
-  if (!podeEditar(true)) return;
+  if (!podeEditarCal(true)) return;
   const p = CALENDARIO.find(x => x.id === _pecaNoPainel); if (!p) return;
   const antes = { estado: p.estado, historico: (p.historico || []).slice(), publicado_em: p.publicado_em };
   p.estado = sim ? 'publicada' : 'aprovada';
