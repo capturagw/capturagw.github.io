@@ -2441,7 +2441,7 @@ header .header-right{ margin-left:0 !important; }
       <div class="wh-msg" id="whMsg"></div>
       <div class="wh-actions">
         <button class="wh-cta" onclick="switchAppView('hoje')"><svg class="ic" style="stroke:#fff"><use href="#i-bolt"/></svg> Minhas ações de hoje<span class="wh-chip" id="whAcoes">0</span></button>
-        <button class="wh-cta ghost" onclick="switchAppView('quentes')"><svg class="ic"><use href="#i-flame"/></svg> Radar quente<span class="wh-chip" id="whRadar">0</span></button>
+        <button class="wh-cta ghost" id="whBtnRadar" onclick="switchAppView('quentes')"><svg class="ic"><use href="#i-flame"/></svg> Radar quente<span class="wh-chip" id="whRadar">0</span></button>
       </div>
     </div>
     <div class="wh-goal" id="whGoal"></div>
@@ -2556,7 +2556,7 @@ header .header-right{ margin-left:0 !important; }
 <div class="app-view" id="appview-hoje">
   <div class="parceiros-wrap">
     <div class="section-title"><svg class="ic"><use href="#i-cal"/></svg> Meu ambiente</div>
-    <div class="section-sub">Suas metas, seu mês e os toques de cadência vencendo. Faça de cima para baixo — nenhum lead fica para trás.</div>
+    <div class="section-sub" id="hojeSub">Suas metas, seu mês e os toques de cadência vencendo. Faça de cima para baixo — nenhum lead fica para trás.</div>
 <div class="cover-grid">
   <div class="cover-card" id="metasCard">
     <div class="cover-hd">
@@ -2575,7 +2575,7 @@ header .header-right{ margin-left:0 !important; }
     </div>
   </div>
 </div>
-  <div class="cover-card" style="margin-bottom:16px">
+  <div class="cover-card" id="calResumoCard" style="margin-bottom:16px">
     <div class="cover-hd"><span class="t" id="calTitulo">Resumo do mês</span></div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-legend">
@@ -4432,6 +4432,38 @@ function aplicarAbasDoPapel(){
      chamar aquilo de gestão promete uma coisa que ele não tem. */
   const gp = document.querySelector('#v2gp-gestao span');
   if (gp) gp.textContent = souComissionado() ? 'Materiais' : 'Gestão';
+
+  /* Atalhos e filtros que levam a lugar nenhum para quem tem o menu curto.
+     O botão do Radar abriria uma aba que ele não tem; os seletores de dono
+     e de time só fazem sentido para quem enxerga mais de um dono, e deixar
+     'Executivos comissionados' na tela dele conta o que ele não precisa
+     saber sobre o resto do time. */
+  const esconde = (id, cond) => {
+    const el = document.getElementById(id); if (el) el.style.display = cond ? 'none' : '';
+  };
+  const curto = !!abasDoPapel();
+  const com = souComissionado();
+  esconde('whBtnRadar', curto && !abaPermitida('quentes'));
+  esconde('funilDono', com);
+  esconde('funilTime', com);
+  /* Ele só cadastra à mão: um filtro de origem com uma opção só não filtra
+     nada, e listar 'Meta Ads' sugere uma fonte que ele não tem. */
+  esconde('funilOrigem', com);
+
+  /* A meta de R$/mês do card de metas é a da casa, e vinha com botão de
+     editar. Externo não vê nem muda o número da empresa — sobra a meta
+     individual dele, quando houver. */
+  esconde('metasView', com);
+  esconde('metasEditBtn', com);
+  esconde('metasEdit', com);
+  const tit = document.querySelector('#metasCard .cover-hd .t');
+  if (tit) tit.textContent = com ? 'Minha meta do mês' : 'Metas do mês';
+  /* O calendário é o de marketing da casa. */
+  esconde('calResumoCard', com);
+  const sub = document.getElementById('hojeSub');
+  if (sub) sub.textContent = com
+    ? 'Os toques de cadência vencendo hoje. Faça de cima para baixo — nenhum lead fica para trás.'
+    : 'Suas metas, seu mês e os toques de cadência vencendo. Faça de cima para baixo — nenhum lead fica para trás.';
 }
 
 /** Liga a trava de interface e mostra o aviso no topo das telas. */
@@ -6427,20 +6459,54 @@ function funilGraficos() {
     valor: ls.filter(l => l.etapa === e.k).length,
   }));
 
-  const balde = l => FUNIL_BALDES.find(b => b.casa(String(l.origem || ''))).k;
-  const porOrigem = FUNIL_BALDES.map((b, i) => ({
-    nome: b.r,
-    cor: b.k === 'prospec' ? COR_AUSENTE : CATEGORICA[i],
-    valor: ls.filter(l => balde(l) === b.k).length,
-  }));
+  /* O segundo painel responde à pergunta que faz sentido para quem está
+     olhando. Para a casa é de onde o lead veio, porque ela compra mídia.
+     O comissionado cadastra tudo à mão: ali a origem seria uma fatia só.
+     Para ele a pergunta útil é que tipo de empresa ele está atacando. */
+  const segundo = souComissionado() ? funilPorTipo(ls) : funilPorOrigem(ls);
 
   box.innerHTML =
     '<div class="g-painel"><div class="g-tit">Em que etapa estão</div>' +
       graficoRosca(porEtapa, { titulo: 'Leads por etapa do funil',
         centro: String(ls.length), centroRotulo: 'no funil' }) + '</div>' +
-    '<div class="g-painel"><div class="g-tit">De onde chegaram</div>' +
-      graficoRosca(porOrigem, { titulo: 'Leads por origem',
+    '<div class="g-painel"><div class="g-tit">' + segundo.titulo + '</div>' +
+      graficoRosca(segundo.fatias, { titulo: segundo.titulo,
         centro: String(ls.length), centroRotulo: 'leads' }) + '</div>';
+}
+
+function funilPorOrigem(ls) {
+  const balde = l => FUNIL_BALDES.find(b => b.casa(String(l.origem || ''))).k;
+  return {
+    titulo: 'De onde chegaram',
+    fatias: FUNIL_BALDES.map((b, i) => ({
+      nome: b.r,
+      cor: b.k === 'prospec' ? COR_AUSENTE : CATEGORICA[i],
+      valor: ls.filter(l => balde(l) === b.k).length,
+    })),
+  };
+}
+
+/* O campo `setor` tem de tudo: baldes limpos ('Varejo') e descrições cruas
+   de CNAE com 70 caracteres. Uma rosca com 15 fatias não se lê, e a paleta
+   categórica tem 7 cores que nunca se repetem. Então: os 6 maiores, o resto
+   dobrado em 'Outros', e cinza para quem está sem setor — cinza é ausência
+   de dado, não mais uma categoria. */
+function funilPorTipo(ls) {
+  const limpa = s => String(s || '').trim();
+  const conta = new Map();
+  ls.forEach(l => {
+    const s = limpa(l.setor);
+    if (s) conta.set(s, (conta.get(s) || 0) + 1);
+  });
+  const ordenado = [...conta.entries()].sort((a, b) => b[1] - a[1]);
+  const resto = ordenado.slice(6).reduce((s, x) => s + x[1], 0);
+  const sem = ls.filter(l => !limpa(l.setor)).length;
+  const curto = s => s.length > 28 ? s.slice(0, 27).trimEnd() + '…' : s;
+  const fatias = ordenado.slice(0, 6).map(([nome, valor], i) =>
+    ({ nome: curto(nome), cor: CATEGORICA[i], valor: valor }));
+  if (resto) fatias.push({ nome: 'Outros setores', cor: CATEGORICA[6], valor: resto });
+  if (sem)   fatias.push({ nome: 'Sem setor',      cor: COR_AUSENTE,   valor: sem });
+  return { titulo: 'Que tipo de empresa', fatias: fatias };
 }
 
 function renderFunil() {
@@ -6488,13 +6554,25 @@ function renderFunil() {
   }
 }
 
+/* Selo do cartão: para a casa diz de onde o lead veio; para o comissionado
+   diz que tipo de empresa é, porque origem para ele é sempre a mesma. */
+function funilSelo(l, o) {
+  if (souComissionado()) {
+    const s = String(l.setor || '').trim();
+    if (!s) return '';
+    const curto = s.length > 22 ? s.slice(0, 21).trimEnd() + '…' : s;
+    return '<span class="kc-org" title="' + funilEsc(s) + '">' + funilEsc(curto) + '</span>';
+  }
+  return '<span class="kc-org ' + origemClasse(o) + '">' + funilEsc(origemRot(o)) + '</span>';
+}
+
 function funilCard(l) {
   const o = String(l.origem || '');
   return '<div class="kanban-card" draggable="true" ondragstart="funilPega(event, \'' +
     funilEsc(l.id) + '\')" onclick="openDetail(\'' + funilEsc(l.id) + '\')">' +
     '<div class="kc-emp">' + funilEsc(l.empresa || 'Sem nome') + '</div>' +
     (l.nome_contato ? '<div class="kc-con">' + funilEsc(l.nome_contato) + '</div>' : '') +
-    '<div class="kc-pe"><span class="kc-org ' + origemClasse(o) + '">' + funilEsc(origemRot(o)) + '</span>' +
+    '<div class="kc-pe">' + funilSelo(l, o) +
       (l.vidas ? '<span class="kc-vidas">' + l.vidas + ' colab.</span>' : '') + '</div>' +
     '</div>';
 }
@@ -8163,7 +8241,15 @@ const METAS_KEY = 'flexon_metas_v1';
 function renderMetaIndividual() {
   const card = document.getElementById('metaIndividualCard'); if (!card) return;
   const metas = window.CAPTURA.user && window.CAPTURA.user.metas;
-  if (!metas || !(metas.contatos || metas.reunioes || metas.fechamentos)) { card.style.display = 'none'; return; }
+  const caixa = document.getElementById('metasCard');
+  if (!metas || !(metas.contatos || metas.reunioes || metas.fechamentos)) {
+    card.style.display = 'none';
+    /* Sem meta individual, o comissionado ficaria com um card vazio: o
+       corpo dele é só a meta da casa, que foi escondida. */
+    if (caixa && souComissionado()) caixa.style.display = 'none';
+    return;
+  }
+  if (caixa) caixa.style.display = '';
   card.style.display = '';
   // Metas do MÊS — conta cliente final, residencial, B2G (tabela leads) E parceiros (tabela própria),
   // mas só atividade do mês vigente (não o total da carreira da pessoa).
@@ -8228,7 +8314,7 @@ function renderHero() {
   nome = nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : '';
   const d = new Date(); const h = d.getHours();
   const saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-  g.textContent = `${saud}${nome ? ', ' + nome : ''} 👋`;
+  g.textContent = `${saud}${nome ? ', ' + nome : ''}`;
   const dias = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   document.getElementById('whDate').textContent = `${dias[d.getDay()]}, ${d.getDate()} de ${MESES_BR[d.getMonth()]}`;
   const hoje0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -8246,23 +8332,31 @@ function renderHero() {
   let msg;
   if (nAcoes > 0) {
     msg = pick([
-      `Você tem <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b> esperando hoje. Comece de cima para baixo — cada toque te aproxima do fechamento. 💪`,
-      `<b>${nAcoes} ${nAcoes===1?'oportunidade':'oportunidades'}</b> na sua mão hoje. Quem faz o follow-up certo, fecha. Bora? 🔥`,
-      `Foco total: <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b> pra hoje. Disciplina diária é o que separa quem bate meta de quem não bate. 🎯`,
-      `Hoje são <b>${nAcoes}</b> ${nAcoes===1?'contato':'contatos'} pra avançar. A venda acontece entre o 5º e o 8º toque — siga firme. 🚀`,
-      `Bom trabalho te espera: <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b>. Cada conversa é uma empresa mais perto da conformidade NR-1. ✨`
+      `Você tem <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b> esperando hoje. Comece de cima para baixo — cada toque te aproxima do fechamento.`,
+      `<b>${nAcoes} ${nAcoes===1?'oportunidade':'oportunidades'}</b> na sua mão hoje. Quem faz o follow-up certo, fecha. Bora?`,
+      `Foco total: <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b> pra hoje. Disciplina diária é o que separa quem bate meta de quem não bate.`,
+      `Hoje são <b>${nAcoes}</b> ${nAcoes===1?'contato':'contatos'} pra avançar. A venda acontece entre o 5º e o 8º toque — siga firme.`,
+      `Bom trabalho te espera: <b>${nAcoes} ${nAcoes===1?'ação':'ações'}</b>. Cada conversa é uma empresa mais perto da conformidade NR-1.`
     ]);
   } else if (nRadar > 0) {
     msg = pick([
-      `Nenhuma ação atrasada — mandou bem! Que tal atacar os <b>${nRadar} leads quentes</b> do radar? 🔥`,
-      `Tudo em dia por aqui. Hora de garimpar: <b>${nRadar} leads quentes</b> te esperando no radar. 👀`,
-      `Pipeline limpo! Assuma um dos <b>${nRadar} quentes</b> do radar e comece uma nova conversa. 🌟`
+      `Nenhuma ação atrasada — mandou bem! Que tal atacar os <b>${nRadar} leads quentes</b> do radar?`,
+      `Tudo em dia por aqui. Hora de garimpar: <b>${nRadar} leads quentes</b> te esperando no radar.`,
+      `Pipeline limpo! Assuma um dos <b>${nRadar} quentes</b> do radar e comece uma nova conversa.`
+    ]);
+  } else if (souComissionado()) {
+    /* Comissionado não recebe lead do pool: ele traz os dele. Mandar
+       "assuma leads do pool" é mandar fazer o que a tela nem oferece. */
+    msg = pick([
+      `Pipeline em dia. Bom momento pra cadastrar os próximos e encher o funil.`,
+      `Tudo em ordem por aqui. Cada lead novo que você cadastra é comissão em construção.`,
+      `Zero pendências. Aproveite pra prospectar e plantar os próximos fechamentos.`
     ]);
   } else {
     msg = pick([
-      `Pipeline em dia. Assuma novos leads do pool e mantenha o ritmo. 🚀`,
-      `Tudo em ordem! Bom momento pra prospectar e encher o funil. 🌱`,
-      `Zero pendências — aproveite pra assumir leads do pool e plantar os próximos fechamentos. 💼`
+      `Pipeline em dia. Assuma novos leads do pool e mantenha o ritmo.`,
+      `Tudo em ordem! Bom momento pra prospectar e encher o funil.`,
+      `Zero pendências — aproveite pra assumir leads do pool e plantar os próximos fechamentos.`
     ]);
   }
   const frase = pick([
@@ -8270,16 +8364,27 @@ function renderHero() {
     'O melhor momento pra fazer follow-up foi ontem. O segundo melhor é agora.',
     '“Não” muitas vezes só quer dizer “ainda não”. Cadência vence.',
     'Quem controla o pipeline, controla o resultado do mês.',
-    'Cada lead no pool é um contrato esperando alguém com coragem de assumir.',
+    'Cada lead no funil é um contrato esperando a próxima conversa.',
     'Foque na próxima ação, não no número da meta. A meta é consequência.'
   ]);
-  document.getElementById('whMsg').innerHTML = `${msg}<div style="margin-top:10px;font-size:13px;color:var(--text3);font-style:italic">💡 ${frase}</div>`;
+  document.getElementById('whMsg').innerHTML = `${msg}<div style="margin-top:10px;font-size:13px;color:var(--text3);font-style:italic">${frase}</div>`;
   renderMetaIndividual();
   const metas = getMetas();
   const fech = leads.filter(fechadoNoMes).reduce((s,l)=> s + (parseInt(l.valor_estimado)||0), 0);
   const pct = Math.min(100, Math.round(fech / (metas.fechamento||1) * 100));
   const fmt = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
-  document.getElementById('whGoal').innerHTML = `
+  const alvo = document.getElementById('whGoal');
+  /* getMetas() devolve a meta da empresa. O comissionado é externo: sem uma
+     meta própria cadastrada, o anel mostraria o número da casa e a fração
+     dele contra ele. Então mostra só o que ele fechou. */
+  const metaPropria = window.CAPTURA.user && window.CAPTURA.user.metas
+    && window.CAPTURA.user.metas.fechamentos;
+  if (souComissionado() && !metaPropria) {
+    alvo.innerHTML = `<div class="wh-goal-info"><div class="g1">${fmt(fech)}</div>` +
+      `<div class="g2">fechado em ${MESES_BR[d.getMonth()]}</div></div>`;
+    return;
+  }
+  alvo.innerHTML = `
     <div class="wh-ring" style="background:conic-gradient(var(--primary) 0 ${pct}%, rgba(232,103,91,0.14) ${pct}% 100%)"><div class="wh-ring-hole"><b>${pct}%</b><span>da meta</span></div></div>
     <div class="wh-goal-info"><div class="g1">${fmt(fech)}</div><div class="g2">de ${fmt(metas.fechamento)} · ${MESES_BR[d.getMonth()]}</div></div>`;
 }
