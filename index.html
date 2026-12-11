@@ -2074,6 +2074,50 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kanban-card.sla-alerta { border-left:3px solid #c2540f; }
   .kanban-vazio { font-size:11.5px; color: var(--text3); padding:14px 4px; text-align:center; }
 
+  /* Equipe: uma linha por pessoa, números em colunas que alinham entre as
+     linhas — é isso que deixa comparar gente de relance. Sem fundo pastel
+     por posição na lista: aquela cor mudava quando a ordem mudava. */
+  .eq-bloco { margin-bottom:26px; }
+  .eq-cab { display:flex; align-items:baseline; gap:9px; margin-bottom:2px; }
+  .eq-cab .t { font-size:14px; font-weight:700; color:var(--text); }
+  .eq-cab .q { font-size:11px; font-weight:700; color:var(--text3);
+    background:var(--surface2); border-radius:999px; padding:2px 8px; }
+  .eq-ajuda { font-size:12px; color:var(--text3); margin-bottom:10px; }
+  .eq-vazio { font-size:12.5px; color:var(--text3); background:var(--white);
+    border:1px dashed var(--border); border-radius:12px; padding:16px 18px; }
+  .eq-linha { display:grid; align-items:center; gap:12px;
+    grid-template-columns:minmax(180px,1.6fr) repeat(5,minmax(64px,.6fr)) minmax(150px,auto);
+    background:var(--white); border:1px solid var(--border); border-radius:12px;
+    padding:11px 16px; margin-bottom:7px; cursor:pointer;
+    transition:border-color .12s, box-shadow .12s; }
+  .eq-linha:hover { border-color:var(--primary); box-shadow:0 2px 10px rgba(0,0,0,.05); }
+  .eq-quem { display:flex; align-items:center; gap:10px; min-width:0; }
+  .eq-av { width:30px; height:30px; border-radius:50%; flex:none;
+    background:var(--surface2); color:var(--text2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:700; }
+  .eq-nome { font-size:13.5px; font-weight:600; color:var(--text);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-mail { font-size:11px; color:var(--text3);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .eq-n { text-align:right; }
+  .eq-n b { display:block; font-family:'Outfit',sans-serif; font-size:19px;
+    font-weight:700; color:var(--text); line-height:1.1; }
+  .eq-n span { display:block; font-size:10px; color:var(--text3); margin-top:1px; }
+  .eq-fim { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .eq-fim .filter { font-size:11.5px; }
+  .eq-papel { font-size:11px; font-weight:700; color:var(--text2);
+    background:var(--surface2); border-radius:999px; padding:3px 10px; }
+  .eq-meta { padding:6px 13px; font-size:11.5px; }
+  /* Numa tela estreita a grade vira pilha: colunas de 64px espremidas não
+     alinham nada, e aí a lista só ocupa espaço. */
+  @media (max-width:1000px) {
+    .eq-linha { grid-template-columns:1fr 1fr 1fr; row-gap:10px; }
+    .eq-quem { grid-column:1 / -1; }
+    .eq-n { text-align:left; }
+    .eq-fim { grid-column:1 / -1; justify-content:flex-start; }
+  }
+
   /* Funil do Pipeline */
   .funil-topo { display:flex; justify-content:space-between; align-items:flex-end;
     flex-wrap:wrap; gap:12px; margin:22px 0 14px; }
@@ -2091,6 +2135,11 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kc-org.manual { background:#f3eefe; color:#5b3bb0; }
   .kc-vidas { font-size:10.5px; color:var(--text3); }
   .banco-topo { margin-bottom:14px; }
+  /* O conteúdo do Pipeline não está dentro de <main>, que é quem tinha o
+     `padding: 20px 28px` — por isso colava nas bordas. O respiro passa a
+     ser da view, e o herói perde a margem lateral própria para alinhar. */
+  #appview-pipeline { padding: 0 32px 28px; }
+  #appview-pipeline .welcome-hero { margin-left:0; margin-right:0; }
   .funil-paineis { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
     gap:16px; margin:4px 0 10px; }
   .funil-paineis .g-tit { font-size:12.5px; font-weight:700; color:var(--text2);
@@ -2209,10 +2258,14 @@ header .header-right{ margin-left:0 !important; }
 .v2nv b.al{ color:#161c24; background:#f0a35c; border-radius:20px; padding:1px 7px; font-weight:600 }
 .v2nv.on{ background:var(--primary); color:#fff; font-weight:600 }
 .v2nv.on b{ color:#ffe4e0 }
-.v2me{ display:flex; align-items:center; gap:10px; padding:12px 8px 0;
+.v2me{ display:flex; align-items:center; gap:10px; padding:12px 8px 0; min-width:0;
   border-top:1px solid #2b3540; color:#c9cfd6; font-size:12.5px; }
 .v2me small{ display:block; color:#99a2ad; font-size:11px; margin-top:1px }
-.v2me .v2fx{ margin-left:auto; width:58px; height:auto; opacity:.92 }
+/* flex:none senão o nome de quem está logado espreme a logo e ela sai
+   cortada na borda do painel; o bloco do nome é que deve encolher. */
+.v2me .v2fx{ margin-left:auto; width:58px; height:auto; opacity:.92; flex:none }
+.v2me > div{ min-width:0; overflow:hidden }
+.v2me span, .v2me small{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .v2av{ width:28px; height:28px; border-radius:50%; background:#dd6354; flex:none;
   display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700 }
 
@@ -2405,6 +2458,11 @@ header .header-right{ margin-left:0 !important; }
     <div class="section-sub" id="funilSub">—</div>
   </div>
   <div class="funil-acoes">
+    <select class="filter" id="funilTime" onchange="renderFunil()">
+      <option value="">Equipe e comissionados</option>
+      <option value="casa">Só a equipe da casa</option>
+      <option value="comissionado">Só executivos comissionados</option>
+    </select>
     <select class="filter" id="funilDono" onchange="renderFunil()"><option value="">Todos os donos</option></select>
     <select class="filter" id="funilOrigem" onchange="renderFunil()"><option value="">Todas as origens</option></select>
     <button class="btn-secondary" onclick="abrirNovoLead()"><svg class="ic"><use href="#i-plus"/></svg> Novo lead</button>
@@ -4301,7 +4359,18 @@ function souGiovanna(){ return meuEmail() === 'giovanna@flexon.fit'; }
  *  trava de interface; a trava de verdade é a RLS no Supabase, que precisa
  *  negar UPDATE para quem tem papel 'leitura'. Enquanto a política não
  *  existir, isto evita o engano, não um usuário mal-intencionado. */
-const PAPEIS = { master:'Master', vendedor:'Vendedor(a)', marketing:'Marketing', leitura:'Acompanhamento' };
+const PAPEIS = { master:'Master', vendedor:'Vendedor(a)', comissionado:'Executivo comissionado',
+                 marketing:'Marketing', leitura:'Acompanhamento' };
+
+/* O executivo comissionado não é funcionário: trabalha a prospecção dele e
+   mais nada. Vê o próprio ambiente, o próprio funil e o repositório de
+   materiais. Fora disso não há aba, e switchAppView recusa mesmo que alguém
+   chame pelo console — esconder botão não é trava. A trava de dados de
+   verdade continua sendo a RLS do Supabase. */
+const ABAS_POR_PAPEL = { comissionado: ['hoje', 'pipeline', 'repositorio'] };
+function abasDoPapel(){ return ABAS_POR_PAPEL[meuPapel()] || null; }
+function abaPermitida(v){ const l = abasDoPapel(); return !l || l.includes(v); }
+function souComissionado(){ return meuPapel() === 'comissionado'; }
 function meuPapel(){ return (window.CAPTURA.user && window.CAPTURA.user.papel) || 'vendedor'; }
 function souMaster(){ return ['master','admin'].includes(meuPapel()); }
 
@@ -4342,8 +4411,32 @@ function podeEditarCal(avisar){
   if (avisar) showToast('Seu acesso é de acompanhamento: você vê tudo, mas não altera.');
   return false;
 }
+/* Esconde as abas que o papel não abre, e some com o título do grupo que
+   ficou sem nenhuma aba — senão sobra 'Carteira' com um vazio embaixo. */
+function aplicarAbasDoPapel(){
+  const lista = abasDoPapel();
+  const caixa = document.querySelector('#v2rail .v2scroll');
+  if (!caixa) return;
+  let grupo = null, grupoTemAlgo = false;
+  const fecha = () => { if (grupo) grupo.style.display = grupoTemAlgo ? '' : 'none'; };
+  Array.from(caixa.children).forEach(el => {
+    if (el.classList.contains('v2gp')) { fecha(); grupo = el; grupoTemAlgo = false; return; }
+    if (!el.classList.contains('v2nv')) return;
+    const v = (el.id || '').replace('v2nv-', '');
+    const ok = !lista || lista.includes(v);
+    el.style.display = ok ? '' : 'none';
+    if (ok) grupoTemAlgo = true;
+  });
+  fecha();
+  /* Para o comissionado sobra só o Repositório embaixo de 'Gestão', e
+     chamar aquilo de gestão promete uma coisa que ele não tem. */
+  const gp = document.querySelector('#v2gp-gestao span');
+  if (gp) gp.textContent = souComissionado() ? 'Materiais' : 'Gestão';
+}
+
 /** Liga a trava de interface e mostra o aviso no topo das telas. */
 function aplicarPermissoes(){
+  aplicarAbasDoPapel();
   document.body.classList.toggle('so-leitura', soLeitura());
   document.body.classList.toggle('cal-edita', souMarketing());
   document.querySelectorAll('.leitura-aviso').forEach(el => el.remove());
@@ -6244,6 +6337,15 @@ function funilEsc(s) {
    completa mora no Banco de leads. O que separa os dois é o campo `etapa`:
    NULL quer dizer que o lead está guardado, não sendo trabalhado. Sem essa
    separação, 1.538 leads frios afogavam os 686 que estão em jogo. */
+/* Rampa própria do funil. A RAMPA5 do resto do app é coral monocromática:
+   o primeiro par tem ΔE 6.5 em OKLab, abaixo do piso de 8, e na rosca das
+   etapas as fatias viravam uma mancha só. Esta mantém a ordem (claro →
+   escuro, ΔL de 0.11 a 0.16) e gira o matiz de âmbar a vinho, o que leva
+   todos os pares vizinhos para ΔE 13–18, e 12–16 em protanopia. O passo
+   mais claro fica abaixo de 3:1 no branco — por isso a legenda escrita ao
+   lado é obrigatória, e é ela que carrega nome e número. */
+const FUNIL_RAMPA = ['#f9cf96', '#f3a05a', '#e06a4f', '#b23a57', '#5f2a52'];
+
 const FUNIL_ETAPAS = [
   { k: 'novo',         r: 'Novo lead',               c: 'novo' },
   { k: 'contatado',    r: 'Contatado',               c: 'contatado' },
@@ -6268,13 +6370,29 @@ const ORIGEM_ROT = { meta: 'Meta Ads', site: 'Formulário do site', manual: 'Cad
 const origemRot = o => ORIGEM_ROT[o] || o || 'Sem origem';
 const origemClasse = o => (o === 'meta' || o === 'site' || o === 'manual') ? o : 'outra';
 
+/* Lead sem dono conta como da casa: o pool é interno, e um comissionado
+   nunca recebe lead do pool — ele traz os dele. */
+function donoEhComissionado(id) {
+  if (!id) return false;
+  const p = (typeof PERFIS_CACHE !== 'undefined' && PERFIS_CACHE || []).find(x => x.id === id);
+  return !!p && p.papel === 'comissionado';
+}
+
 function funilLeads() {
   const dono   = (document.getElementById('funilDono')   || {}).value || '';
   const origem = (document.getElementById('funilOrigem') || {}).value || '';
-  return (typeof leads !== 'undefined' ? leads : []).filter(l =>
-    l && l.etapa && !FUNIL_FORA.has(l.canal) &&
-    (!dono   || String(l.dono || '')   === dono) &&
-    (!origem || String(l.origem || '') === origem));
+  const time   = (document.getElementById('funilTime')   || {}).value || '';
+  return (typeof leads !== 'undefined' ? leads : []).filter(l => {
+    if (!l || !l.etapa || FUNIL_FORA.has(l.canal)) return false;
+    if (dono   && String(l.dono || '')   !== dono)   return false;
+    if (origem && String(l.origem || '') !== origem) return false;
+    if (time) {
+      const c = donoEhComissionado(l.dono);
+      if (time === 'comissionado' && !c) return false;
+      if (time === 'casa' && c) return false;
+    }
+    return true;
+  });
 }
 
 /* Origem agrupada do jeito que a pessoa pensa a chegada do lead, não do
@@ -6294,7 +6412,7 @@ function funilGraficos() {
      está na zona morta e só lê-lo já estoura. typeof não protege const;
      try/catch protege. Adiar um tick resolve sem duplicar a paleta. */
   let pronto = true;
-  try { RAMPA5; CATEGORICA; COR_AUSENTE; } catch (e) { pronto = false; }
+  try { CATEGORICA; COR_AUSENTE; } catch (e) { pronto = false; }
   if (!pronto || typeof graficoRosca !== 'function') { setTimeout(funilGraficos, 0); return; }
 
   const ls = funilLeads();
@@ -6305,7 +6423,7 @@ function funilGraficos() {
   }
 
   const porEtapa = FUNIL_ETAPAS.map((e, i) => ({
-    nome: e.r, cor: RAMPA5[i],
+    nome: e.r, cor: FUNIL_RAMPA[i],
     valor: ls.filter(l => l.etapa === e.k).length,
   }));
 
@@ -6438,6 +6556,9 @@ async function funilSolta(ev, etapa) {
 }
 
 function switchAppView(view) {
+  /* Papel com abas limitadas cai na primeira aba permitida em vez de abrir
+     uma tela que ele não deveria ver. */
+  if (!abaPermitida(view)) { const l = abasDoPapel(); view = (l && l[0]) || 'hoje'; }
   ['pipeline','banco','hoje','quentes','residenciais','fecomercio','parceiros','ativos','desq','b2g','equipe','financeiro','repositorio','gestao','marketing','campanhas'].forEach(v => {
     const av = document.getElementById('appview-' + v); if (av) av.classList.toggle('active', v === view);
     const at = document.getElementById('apptab-' + v); if (at) at.classList.toggle('active', v === view);
@@ -7488,14 +7609,15 @@ async function renderEquipe() {
   let perfis = [], todos = [], parceirosTodos = [];
   try {
     const r1 = await sb.from('perfis').select('id,nome,email,papel,metas'); perfis = r1.data || [];
-    todos = await fetchTodasLinhas('leads', 'id,empresa,nome_contato,canal,status,valor_estimado,valor_fechado,dono,historico,cadencia,reuniao_data');
+    todos = await fetchTodasLinhas('leads', 'id,empresa,nome_contato,canal,status,etapa,valor_estimado,valor_fechado,dono,historico,cadencia,reuniao_data');
     const r3 = await sb.from('parceiros').select('id,nome,tipo,status,dono,historico,cadencia'); parceirosTodos = r3.data || [];
   } catch (e) { body.innerHTML = '<div style="color:var(--red);padding:18px">Erro ao carregar a equipe.</div>'; return; }
   _equipeCache = { perfis, leadsAll: todos, parceirosAll: parceirosTodos };
   const map = {};
   todos.forEach(l => {
-    const d = l.dono || 'sem'; const m = map[d] = map[d] || { total:0, cf:0, parceiro:0, residencial:0, contatado:0, proposta:0, fechado:0, valorFech:0, valorPipe:0 };
+    const d = l.dono || 'sem'; const m = map[d] = map[d] || { total:0, funil:0, cf:0, parceiro:0, residencial:0, contatado:0, proposta:0, fechado:0, valorFech:0, valorPipe:0 };
     m.total++;
+    if (l.etapa && !FUNIL_FORA.has(l.canal)) m.funil++;
     if (l.canal === 'Parceiro') m.parceiro++;
     else if (l.canal === 'Residencial') m.residencial++;
     else m.cf++; // Cliente Final: B2B Privado, B2G Licitação, Inbound
@@ -7515,13 +7637,15 @@ async function renderEquipe() {
   const tot = { total:0, fechado:0, valorFech:0, valorPipe:0 };
   Object.values(map).forEach(m => { tot.total += m.total; tot.fechado += m.fechado; tot.valorFech += m.valorFech; tot.valorPipe += m.valorPipe; });
   const poolN = (map['sem'] && map['sem'].total) || 0;
+  /* Receita fechada e pipeline ponderado saíram daqui: dinheiro mora no
+     Financeiro, e ter o mesmo número em duas telas é como elas discordam. */
+  const nComiss = perfis.filter(x => x.papel === 'comissionado').length;
   document.getElementById('equipeStats').innerHTML = `
-    <div class="hoje-stat"><div class="n" style="color:var(--primary)">${perfis.length}</div><div class="l">Pessoas</div></div>
-    <div class="hoje-stat"><div class="n" style="color:var(--text2);font-size:20px">${tot.total}</div><div class="l">Leads (equipe)</div></div>
-    <div class="hoje-stat"><div class="n" style="color:#c2540f;font-size:20px">${poolN}</div><div class="l">Disponíveis (pool)</div></div>
-    <div class="hoje-stat"><div class="n" style="color:var(--green);font-size:20px">${tot.fechado}</div><div class="l">Fechados</div></div>
-    <div class="hoje-stat"><div class="n" style="color:var(--green)">${fmt(tot.valorFech)}</div><div class="l">Receita fechada</div></div>
-    <div class="hoje-stat"><div class="n" style="color:var(--accent)">${fmt(tot.valorPipe)}</div><div class="l">Em pipeline (ponderado)</div></div>`;
+    <div class="hoje-stat"><div class="n" style="color:var(--primary)">${perfis.length - nComiss}</div><div class="l">Na equipe</div></div>
+    <div class="hoje-stat"><div class="n" style="color:var(--text2)">${nComiss}</div><div class="l">Comissionados</div></div>
+    <div class="hoje-stat"><div class="n" style="color:var(--text2);font-size:20px">${tot.total}</div><div class="l">Leads na base</div></div>
+    <div class="hoje-stat"><div class="n" style="color:#c2540f;font-size:20px">${poolN}</div><div class="l">Sem dono (pool)</div></div>
+    <div class="hoje-stat"><div class="n" style="color:var(--green);font-size:20px">${tot.fechado}</div><div class="l">Fechados</div></div>`;
   // Funil de conversão da equipe (onde os leads avançam e onde travam)
   const stg = ['Novo Lead','Contatado','Proposta Enviada','Negociação','Fechado'];
   const ordem = { 'Novo Lead':0,'Contatado':1,'Proposta Enviada':2,'Negociação':3,'Fechado':4 };
@@ -7537,43 +7661,60 @@ async function renderEquipe() {
   }).join('');
   document.getElementById('equipeConv').innerHTML = `<div class="cover-card" style="padding:14px 18px"><div class="cover-hd" style="margin-bottom:10px"><span class="t">Funil de conversão da equipe</span></div><div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap">${convHTML}</div></div>`;
 
-  const linhas = perfis.map(p => ({
+  /* Era um cartão por pessoa, com fundo pastel tirado de uma lista por
+     posição — cor que não diz nada e muda quando a ordem muda — e cinco
+     blocos de número repetidos. Com a equipe crescendo isso vira uma
+     parede. Agora é uma linha por pessoa, com os números em colunas
+     alinhadas, que é o que deixa comparar gente de um relance. */
+  const dados = p => ({
     p,
-    m: map[p.id] || { total:0, cf:0, parceiro:0, residencial:0, contatado:0, proposta:0, fechado:0, valorFech:0, valorPipe:0 },
-    mp: mapParc[p.id] || { total:0, ativo:0 }
-  })).sort((a, b) => b.m.valorFech - a.m.valorFech);
-  const VENDOR_CORES = ['#f4ebe1','#e8f0ec','#eee6f4','#fdeee6','#e6f0f4','#f4f0e2','#ece6f4','#e8f4ec'];
-  const VENDOR_AVATAR = ['#c2540f','#1f9d6b','#7a5cff','#d97706','#5b8fd0','#9b6cff','#19B6E8','#e8675b'];
-  body.innerHTML = linhas.map(({p, m, mp}, idx) => {
-    const cor = VENDOR_CORES[idx % VENDOR_CORES.length];
-    const avCor = VENDOR_AVATAR[idx % VENDOR_AVATAR.length];
-    const inicial = (p.nome || p.email || '?').trim().charAt(0).toUpperCase();
-    return `<div class="vendor-card" style="background:${cor}" onclick="abrirPipelineVendedor('${p.id}')">
-      <div class="vendor-card-top">
-        <div class="vendor-avatar" style="background:${avCor}">${inicial}</div>
-        <div style="flex:1;min-width:160px">
-          <div class="td-empresa" style="font-size:15px">${p.nome || p.email}</div>
-          <div class="td-contato">${p.email}</div>
+    m: map[p.id] || { total:0, funil:0, cf:0, parceiro:0, residencial:0, contatado:0, proposta:0, fechado:0, valorFech:0, valorPipe:0 },
+    mp: mapParc[p.id] || { total:0, ativo:0 },
+  });
+  const porFunil = (a, b) => b.m.funil - a.m.funil || b.m.total - a.m.total;
+  const daCasa = perfis.filter(x => x.papel !== 'comissionado').map(dados).sort(porFunil);
+  const comiss = perfis.filter(x => x.papel === 'comissionado').map(dados).sort(porFunil);
+
+  const linha = ({ p, m, mp }) => {
+    const nome = p.nome || p.email;
+    const inicial = String(nome).trim().charAt(0).toUpperCase();
+    return `<div class="eq-linha" onclick="abrirPipelineVendedor('${p.id}')">
+      <div class="eq-quem">
+        <div class="eq-av">${funilEsc(inicial)}</div>
+        <div style="min-width:0">
+          <div class="eq-nome">${funilEsc(nome)}</div>
+          <div class="eq-mail">${funilEsc(p.email || '')}</div>
         </div>
+      </div>
+      <div class="eq-n"><b>${m.funil}</b><span>no funil</span></div>
+      <div class="eq-n"><b>${m.cf}</b><span>clientes finais</span></div>
+      <div class="eq-n"><b>${mp.total}</b><span>parceiros</span></div>
+      <div class="eq-n"><b>${m.residencial}</b><span>residenciais</span></div>
+      <div class="eq-n"><b style="color:var(--green)">${m.fechado}</b><span>fechados</span></div>
+      <div class="eq-fim">
         ${souMaster()
-          ? `<select class="filter" onclick="event.stopPropagation()" onchange="event.stopPropagation();setPapel('${p.id}', this.value)" style="font-size:11.5px">
-               ${Object.entries(PAPEIS).map(([k, v]) => `<option value="${k}" ${(p.papel||'vendedor') === k ? 'selected' : ''}>${v}</option>`).join('')}
+          ? `<select class="filter" onclick="event.stopPropagation()" onchange="event.stopPropagation();setPapel('${p.id}', this.value)">
+               ${Object.entries(PAPEIS).map(([k, v]) => `<option value="${k}" ${(p.papel || 'vendedor') === k ? 'selected' : ''}>${v}</option>`).join('')}
              </select>`
-          : `<span class="badge badge-${p.papel === 'master' ? 'fechado' : 'novo'}">${PAPEIS[p.papel] || 'Vendedor(a)'}</span>`}
-      </div>
-      <div class="vendor-card-stats">
-        <div class="vendor-stat"><div class="n">${m.cf}</div><div class="l">Leads C.F</div></div>
-        <div class="vendor-stat"><div class="n">${mp.total}</div><div class="l">Leads Parceiros</div></div>
-        <div class="vendor-stat"><div class="n">${m.residencial}</div><div class="l">Leads Residenciais</div></div>
-        <div class="vendor-stat"><div class="n" style="color:var(--green)">${fmt(m.valorFech)}</div><div class="l">Receita Ativa</div></div>
-        <div class="vendor-stat"><div class="n" style="color:var(--accent)">${fmt(m.valorPipe)}</div><div class="l">Em Pipeline</div></div>
-      </div>
-      <div class="vendor-card-actions">
-        <button class="btn-primary" style="padding:9px 18px;font-size:12px" onclick="event.stopPropagation();abrirPipelineVendedor('${p.id}')"><svg class="ic" style="stroke:#fff;width:14px;height:14px"><use href="#i-chart"/></svg> Ver pipeline do vendedor</button>
-        <button class="btn-secondary" style="padding:9px 18px;font-size:12px" onclick="event.stopPropagation();abrirMetaVendedor('${p.id}')"><svg class="ic" style="width:14px;height:14px"><use href="#i-flag"/></svg> Atribuir meta</button>
+          : `<span class="eq-papel">${PAPEIS[p.papel] || 'Vendedor(a)'}</span>`}
+        <button class="btn-secondary eq-meta" onclick="event.stopPropagation();abrirMetaVendedor('${p.id}')">Meta</button>
       </div>
     </div>`;
-  }).join('');
+  };
+
+  const bloco = (titulo, ajuda, gente) =>
+    `<div class="eq-bloco">
+       <div class="eq-cab"><span class="t">${titulo}</span><span class="q">${gente.length}</span></div>
+       <div class="eq-ajuda">${ajuda}</div>
+       ${gente.length ? gente.map(linha).join('')
+                      : '<div class="eq-vazio">Ninguém aqui ainda.</div>'}
+     </div>`;
+
+  body.innerHTML =
+    bloco('Equipe da casa', 'Gente contratada. Recebe lead do pool e enxerga a base inteira.', daCasa) +
+    bloco('Executivos comissionados',
+          'Trabalham por comissão e só enxergam os próprios leads — nem a carteira, nem o banco de leads.',
+          comiss);
 }
 
 function ultimaAcaoLead(l) {
