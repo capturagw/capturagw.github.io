@@ -2896,6 +2896,8 @@ header .header-right{ margin-left:0 !important; }
         <div class="section-title" style="margin-top:10px" id="campEdTitulo">Nova campanha</div>
       </div>
       <div class="camp-acoes">
+        <button class="btn-secondary" id="campBtnExcluir" onclick="campExcluir()"
+                style="display:none;color:var(--danger,#c0392b)">Excluir campanha</button>
         <button class="btn-secondary" onclick="campSalvarRascunho()">Salvar rascunho</button>
         <button class="btn-primary" onclick="campAgendar()">Agendar disparo</button>
       </div>
@@ -11646,6 +11648,9 @@ function campNova() {
   campRenderPassos();
   campF = campFiltrosVazio();
   campPintaFiltros();
+  /* Campanha nova não tem o que excluir; sem isto o botão ficaria aceso,
+     sobrando da campanha que estava aberta antes. */
+  campPintaExcluir();
   campContar();
   campMostrar('editor');
 
@@ -11952,6 +11957,7 @@ async function campEditar(id) {
   await campCarregarListas();
   campPintaFiltros();
   campContar();
+  campPintaExcluir();
   campAvisaFiltroSumido(salvos);
 }
 
@@ -12042,6 +12048,59 @@ async function campSalvarRascunho() {
  * fila. É o único ponto do app que cria envio — e ainda assim nada sai daqui:
  * quem manda é a Edge Function, na hora marcada.
  */
+/* Só some uma campanha que nunca tocou ninguém: rascunho e sem uma linha
+   sequer de fila. Campanha agendada, enviando ou concluída fica — ela é o
+   registro de quem recebeu o quê, e apagar isso é perder o histórico de
+   contato de dezenas de pessoas. */
+function campPodeExcluir(c) {
+  return !!c && !soLeitura() && c.estado === 'rascunho' && campSemFila(c.id);
+}
+
+/* Chamada depois que o editor termina de carregar: o botão só aparece quando
+   a trava deixa. Em campanha nova (sem id ainda) não há o que excluir. */
+function campPintaExcluir() {
+  const b = document.getElementById('campBtnExcluir');
+  if (!b) return;
+  const id = (document.getElementById('campId') || {}).value || '';
+  const c = id ? CAMPANHAS.find(x => x.id === id) : null;
+  b.style.display = campPodeExcluir(c) ? '' : 'none';
+}
+
+async function campExcluir() {
+  if (!podeEditar(true)) return;
+  const id = (document.getElementById('campId') || {}).value || '';
+  if (!id) { showToast('Esta campanha ainda não foi salva — não há o que excluir'); return; }
+  const c = CAMPANHAS.find(x => x.id === id);
+  if (!campPodeExcluir(c)) { showToast('Só dá para excluir rascunho que nunca teve fila montada'); return; }
+
+  if (!confirm('Excluir "' + (c.nome || id) + '"?\n\n' +
+               'A campanha e a cadência dela somem. Isso não dá para desfazer.')) return;
+
+  /* A tela pode estar velha: outra aba, ou outra pessoa, pode ter agendado
+     esta mesma campanha há dez segundos. Confere na nuvem antes de apagar. */
+  const { data: atual, error: eLe } = await sb.from('campanhas')
+    .select('estado').eq('id', id).maybeSingle();
+  if (eLe) { showToast('Não deu para conferir a campanha: ' + eLe.message); return; }
+  if (!atual) { showToast('Esta campanha já não existe'); _campCarregado = false; renderCampanhas(); return; }
+  if (atual.estado !== 'rascunho') {
+    showToast('Agora ela está como "' + atual.estado + '" — não dá mais para excluir');
+    _campCarregado = false; renderCampanhas(); return;
+  }
+  const { count, error: eC } = await sb.from('campanha_envios')
+    .select('id', { count: 'exact', head: true }).eq('campanha_id', id);
+  if (eC) { showToast('Não deu para conferir a fila: ' + eC.message); return; }
+  if (count) { showToast('Esta campanha já tem ' + count + ' envio(s) montado(s) — não dá para excluir'); return; }
+
+  await sb.from('campanha_passos').delete().eq('campanha_id', id);
+  const { error } = await sb.from('campanhas').delete().eq('id', id);
+  if (error) { showToast('Erro ao excluir: ' + error.message); return; }
+
+  showToast('Campanha excluída');
+  _campCarregado = false;
+  campMostrar('lista');
+  renderCampanhas();
+}
+
 async function campAgendar() {
   if (!podeEditar(true)) return;
   const d = campLeEditor();
