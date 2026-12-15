@@ -3094,7 +3094,9 @@ header .header-right{ margin-left:0 !important; }
       </div>
       <div class="camp-acoes" id="campDetAcoes"></div>
     </div>
+    <div id="campDetRegra"></div>
     <div class="kpi-bar" id="campDetKpis" style="margin-bottom:18px"></div>
+    <div class="camp-bloco-t" id="campDetHistTit" style="margin-bottom:8px"></div>
     <div id="campDetTabela"></div>
   </div>
 
@@ -11615,7 +11617,9 @@ function campRenderTabela() {
       const prog = r.total ? feito + ' de ' + r.total : '—';
       const erro = r.erro ? ' · <span style="color:#ad3726">' + r.erro + ' com erro</span>' : '';
       return '<tr onclick="campLinha(\'' + campEscapa(c.id) + '\')">' +
-        '<td><div class="nome">' + campEscapa(c.nome) + '</div>' +
+        '<td><div class="nome">' + campEscapa(c.nome) +
+            (c.modo === 'continua'
+              ? ' <span class="camp-selo enviando" style="font-size:10px">automação</span>' : '') + '</div>' +
           '<div class="sub">' + campEscapa(c.assunto) + '</div></td>' +
         '<td>' + campEscapa(campPublicoRot(c.publico)) + '</td>' +
         '<td>' + (c.modo === 'continua'
@@ -11926,8 +11930,14 @@ function campSemFila(id) {
   return !(r && r.total);
 }
 function campEditavel(c) {
-  return !!c && !soLeitura() &&
-         (c.estado === 'rascunho' || c.estado === 'pausada') && campSemFila(c.id);
+  if (!c || soLeitura()) return false;
+  /* Automação pausada se ajusta: ela vive por meses e o texto vai mudar.
+     A trava de fila vazia é para a campanha-lista, onde a fila já carrega
+     o nome e o e-mail de cada um e um recorte novo não a reescreve. Numa
+     contínua a fila nasce aos poucos, e o corpo é lido na hora do envio —
+     então editar pausada é seguro e é o único jeito de manter a automação. */
+  if (c.modo === 'continua') return c.estado === 'rascunho' || c.estado === 'pausada';
+  return (c.estado === 'rascunho' || c.estado === 'pausada') && campSemFila(c.id);
 }
 
 /* Clique na linha. Abrir o detalhe de um rascunho só mostrava quatro zeros e
@@ -12296,11 +12306,54 @@ async function campEnviarTeste() {
 
 /* ── detalhe ────────────────────────────────────────────────────────────── */
 
+/* O cartão da regra. Só a campanha contínua tem regra para mostrar: a
+   campanha-lista já disse tudo no subtítulo. */
+async function campPintaRegra(c) {
+  const el = document.getElementById('campDetRegra'); if (!el) return;
+  if (c.modo !== 'continua') { el.innerHTML = ''; return; }
+
+  const { data: passos } = await sb.from('campanha_passos').select('*')
+    .eq('campanha_id', c.id).order('ordem');
+
+  const linha = (dias, assunto, ordem) =>
+    '<div class="linha"><b>E-mail ' + ordem + '</b> · ' +
+      (dias === 0 ? 'no dia em que o lead entra' : dias + ' dias depois da entrada') +
+      '<div class="sub">' + campEscapa(assunto || '(usa o assunto da campanha)') + '</div></div>';
+
+  const ancora = c.ancora === 'data_entrada'
+    ? 'a data em que o lead virou cliente' : 'a data em que o lead entrou na base';
+
+  el.innerHTML =
+    '<div class="camp-bloco" style="margin-bottom:18px">' +
+      '<div class="camp-bloco-t">A regra</div>' +
+      '<div class="camp-amostra" style="display:block">' +
+        '<div class="linha"><b>Quem entra</b><div class="sub">' +
+          campEscapa(campPublicoRot(c.publico)) + '</div></div>' +
+        '<div class="linha"><b>Conta a partir de</b><div class="sub">' + ancora + '</div></div>' +
+        '<div class="linha"><b>Vale desde</b><div class="sub">' +
+          (c.ativa_desde
+            ? campDataRot(c.ativa_desde) + ' — quem já estava na base antes disso nunca entra'
+            : 'ainda não ligada') + '</div></div>' +
+        '<div class="linha"><b>Ritmo</b><div class="sub">' + (c.por_hora || 60) + ' e-mails por hora</div></div>' +
+      '</div>' +
+      '<div class="camp-bloco-t" style="margin-top:14px">A cadência</div>' +
+      '<div class="camp-amostra" style="display:block">' +
+        linha(0, c.assunto, 1) +
+        (passos || []).map(p => linha(p.dias_apos || 0, p.assunto, p.ordem)).join('') +
+      '</div>' +
+      '<div class="camp-dica">O servidor confere a cada 10 minutos. Para parar sem perder o histórico, use Pausar.</div>' +
+    '</div>';
+}
+
 async function campAbrir(id) {
   const c = CAMPANHAS.find(x => x.id === id); if (!c) return;
   document.getElementById('campDetTitulo').textContent = c.nome;
+  const ehCont = c.modo === 'continua';
   document.getElementById('campDetSub').textContent =
-    campPublicoRot(c.publico) + ' · ' + campDataRot(c.agendada_para) + ' · ' + c.por_hora + ' por hora';
+    campPublicoRot(c.publico) + ' · ' +
+    (ehCont ? (c.ativa_desde ? 'automação ligada desde ' + campDataRot(c.ativa_desde) : 'automação ainda não ligada')
+            : campDataRot(c.agendada_para)) +
+    ' · ' + c.por_hora + ' por hora';
 
   const acoes = document.getElementById('campDetAcoes');
   const botoes = [];
@@ -12312,7 +12365,8 @@ async function campAbrir(id) {
     if (c.estado === 'pausada')
       botoes.push('<button class="btn-primary" onclick="campRetomar(\'' + campEscapa(id) + '\')">Retomar</button>');
     if (c.estado !== 'concluida')
-      botoes.push('<button class="btn-secondary" onclick="campCancelar(\'' + campEscapa(id) + '\')">Cancelar o que falta</button>');
+      botoes.push('<button class="btn-secondary" onclick="campCancelar(\'' + campEscapa(id) + '\')">' +
+        (ehCont ? 'Desligar automação' : 'Cancelar o que falta') + '</button>');
   }
   acoes.innerHTML = botoes.join('');
 
@@ -12320,17 +12374,37 @@ async function campAbrir(id) {
   alvo.innerHTML = '<div class="camp-vazio">Carregando...</div>';
   campMostrar('detalhe');
 
+  /* A regra fica em cima de tudo: numa automação que roda sozinha por meses,
+     a pergunta de quem abre a tela não é "quantos saíram", é "o que esta
+     coisa está fazendo e com quem". */
+  await campPintaRegra(c);
+
   const { data, error } = await sb.from('campanha_envios').select('*')
-    .eq('campanha_id', id).order('agendado_para').limit(1000);
+    .eq('campanha_id', id).order('agendado_para', { ascending: !ehCont }).limit(1000);
   if (error) { alvo.innerHTML = '<div class="camp-vazio">Erro: ' + campEscapa(error.message) + '</div>'; return; }
 
   const conta = {};
-  (data || []).forEach(e => { conta[e.estado] = (conta[e.estado] || 0) + 1; });
+  const pessoas = new Set();
+  (data || []).forEach(e => { conta[e.estado] = (conta[e.estado] || 0) + 1; pessoas.add(e.email); });
   document.getElementById('campDetKpis').innerHTML =
+    (ehCont ? '<div class="kpi-card"><div class="kpi-num">' + pessoas.size +
+              '</div><div class="kpi-label">Leads alcançados</div></div>' : '') +
     '<div class="kpi-card"><div class="kpi-num">' + (conta.enviado || 0) + '</div><div class="kpi-label">Enviados</div></div>' +
-    '<div class="kpi-card"><div class="kpi-num">' + (conta.fila || 0) + '</div><div class="kpi-label">Na fila</div></div>' +
+    '<div class="kpi-card"><div class="kpi-num">' + (conta.fila || 0) + '</div><div class="kpi-label">' +
+      (ehCont ? 'Esperando a vez' : 'Na fila') + '</div></div>' +
     '<div class="kpi-card"><div class="kpi-num">' + (conta.erro || 0) + '</div><div class="kpi-label">Com erro</div></div>' +
     '<div class="kpi-card"><div class="kpi-num">' + (conta.pulado || 0) + '</div><div class="kpi-label">Descadastrados</div></div>';
+
+  const tit = document.getElementById('campDetHistTit');
+  if (tit) tit.textContent = ehCont
+    ? 'Histórico — quem a automação já pegou, do mais recente para o mais antigo'
+    : 'Envios';
+
+  if (ehCont && !(data || []).length) {
+    alvo.innerHTML = '<div class="camp-vazio"><b>Ainda não pegou ninguém</b>' +
+      'A automação está ligada e esperando. O primeiro e-mail sai quando entrar na base um lead que case com o recorte.</div>';
+    return;
+  }
 
   alvo.innerHTML = '<table class="camp-tab"><thead><tr>' +
     '<th>Para</th><th>E-mail</th><th>Quando</th><th>Estado</th>' +
@@ -12361,10 +12435,15 @@ async function campRetomar(id) {
 }
 async function campCancelar(id) {
   if (!podeEditar(true)) return;
-  if (!confirm('Cancelar os envios que ainda não saíram?\n\nO que já foi enviado continua enviado.')) return;
+  const c = CAMPANHAS.find(x => x.id === id);
+  const cont = c && c.modo === 'continua';
+  if (!confirm(cont
+        ? 'Desligar a automação?\n\nEla para de pegar leads novos e o que ainda não saiu é cancelado.\n' +
+          'O histórico de quem já recebeu fica.\n\nPara parar só por um tempo, use Pausar.'
+        : 'Cancelar os envios que ainda não saíram?\n\nO que já foi enviado continua enviado.')) return;
   await sb.from('campanha_envios').update({ estado: 'cancelado' }).eq('campanha_id', id).eq('estado', 'fila');
   await sb.from('campanhas').update({ estado: 'cancelada' }).eq('id', id);
-  showToast('Envios pendentes cancelados');
+  showToast(cont ? 'Automação desligada' : 'Envios pendentes cancelados');
   _campCarregado = false; renderCampanhas();
 }
 
