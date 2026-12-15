@@ -9852,17 +9852,41 @@ function cartao(valor, rotulo, cor, nota) {
     <div class="l">${rotulo}</div>${nota ? `<div class="g-nota">${nota}</div>` : ''}</div>`;
 }
 
+/* Um toque de verdade — o que o SDR fez, não o que o lead virou.
+   O painel contava evento com `tipo === 'Contatado'`, e esse evento
+   praticamente não existe na base: o toque de cadência grava `tipo` = o
+   rótulo do toque ("Cadência: WhatsApp — mensagem curta") com
+   `campo:'contato'`, e a promoção de status grava `tipo:'Status'` com
+   `para:'Contatado'`. Em 15/12/2026 a Simone tinha 125 toques de WhatsApp
+   e 109 e-mails de abertura registrados, e o painel mostrava 1 abordado.
+   O `tipo === 'Contatado'` fica na conta só por causa dos registros
+   antigos que foram gravados assim. */
+/* Dois predicados, porque são duas perguntas. `ehToque` é a ATIVIDADE: só
+   o toque em si. `ehAbordagem` é o LEAD ter sido trabalhado, e aceita também
+   a promoção de status, para não perder lead cujo único registro é esse.
+   Contar a promoção como toque inflaria a atividade: o toque que promove o
+   lead grava os dois eventos, e uma abordagem viraria duas. */
+const ehToque = h => !!h && (h.campo === 'contato' || (h.tipo || '') === 'Contatado');
+const ehAbordagem = h => ehToque(h) || (!!h && h.campo === 'status' && h.para === 'Contatado');
+
+const toquesNoPeriodo = l => (l.historico || []).filter(h => ehToque(h) && dentroPeriodo(h.quando));
+const abordadoNoPeriodo = l => (l.historico || []).some(h => ehAbordagem(h) && dentroPeriodo(h.quando));
+
 function metricasSDR() {
   // universo do SDR: prospecção. FECOMERCIO já é cliente e não entra.
   const base = leads.filter(l => l.canal !== 'FECOMERCIO');
-  const abordados = comEventoNoPeriodo(base, 'Contatado');
+  /* Um lead abordado é um lead que recebeu pelo menos um toque no período;
+     toques conta a atividade, que é maior — a mesma empresa leva WhatsApp,
+     e-mail e ligação. Taxa de resposta se mede sobre leads, não sobre toques. */
+  const abordados = base.filter(abordadoNoPeriodo);
+  const toques = base.reduce((s, l) => s + toquesNoPeriodo(l).length, 0);
   const responderam = comEventoNoPeriodo(base, EV_RESPONDEU);
   const sqls = comEventoNoPeriodo(base, EV_SQL);
   const agendadas = comEventoNoPeriodo(base, 'Reunião agendada');
   const feitas = comEventoNoPeriodo(base, EV_REU_OK);
   const faltaram = comEventoNoPeriodo(base, EV_REU_NAO);
   const comparecimento = feitas.length + faltaram.length;
-  return { abordados, responderam, sqls, agendadas, feitas, faltaram, comparecimento };
+  return { abordados, toques, responderam, sqls, agendadas, feitas, faltaram, comparecimento };
 }
 
 function metricasCS() {
@@ -10013,7 +10037,8 @@ function painelSDR() {
       <div class="g-painel-head"><div class="section-title"><svg class="ic"><use href="#i-flame"/></svg> SDR — prospecção</div>
         <button class="btn-secondary g-exp" onclick="exportarGestaoSDR()">Exportar</button></div>
       <div class="hoje-stats">
-        ${cartao(m.abordados.length, 'Leads abordados', 'var(--primary)')}
+        ${cartao(m.abordados.length, 'Leads abordados', 'var(--primary)',
+          m.toques + (m.toques === 1 ? ' toque no período' : ' toques no período'))}
         ${cartao(m.abordados.length ? taxa + '%' : '—', 'Taxa de resposta', 'var(--text)',
           m.abordados.length ? m.responderam.length + ' de ' + m.abordados.length : 'nenhum lead abordado no período')}
         ${cartao(show === null ? '—' : show + '%', 'Show rate', 'var(--text)',
@@ -10022,7 +10047,7 @@ function painelSDR() {
       ${graficoRosca(fatias, {
         titulo: 'Onde parou cada lead abordado',
         centro: String(m.abordados.length), centroRotulo: 'abordados',
-        vazio: 'Nenhum lead abordado no período. Os eventos de SDR são registrados no modal do lead.' })}
+        vazio: 'Nenhum toque de cadência no período. Marque os toques no modal do lead.' })}
     </div>`;
 }
 
