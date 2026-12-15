@@ -2926,10 +2926,30 @@ header .header-right{ margin-left:0 !important; }
           <div class="camp-filtro">
             <label class="form-label" for="campModo">Tipo de campanha</label>
             <select class="form-input" id="campModo" onchange="campMudaModo()">
-              <option value="unica">Única — sai uma vez para quem está na mira agora</option>
-              <option value="continua">Contínua — fica ligada, cada lead novo entra sozinho</option>
+              <option value="unica">Única</option>
+              <option value="continua">Contínua</option>
             </select>
             <div class="camp-dica" id="campModoDica"></div>
+          </div>
+
+          <div class="camp-filtro" id="campBlocoRitmo" style="display:none">
+            <label class="form-label" for="campRitmo">Como a cadência conta o tempo</label>
+            <select class="form-input" id="campRitmo" onchange="campMudaRitmo()">
+              <option value="entrada">Dias desde a entrada do lead</option>
+              <option value="calendario">Datas fixas no calendário</option>
+            </select>
+            <div class="camp-dica" id="campRitmoDica"></div>
+          </div>
+
+          <div class="camp-filtro" id="campBlocoCarencia" style="display:none">
+            <label class="form-label" for="campCarencia">Carência</label>
+            <div style="display:flex;align-items:center;gap:8px">
+              <input class="form-input" type="number" id="campCarencia" min="0" max="365" value="0"
+                     style="max-width:110px" onchange="campContar()">
+              <span style="font-size:12px;color:var(--text3)">dias de base antes de o lead entrar</span>
+            </div>
+            <div class="camp-dica">0 pega o lead assim que ele entra. 30 ou mais faz a nutrição
+              alcançar só quem já terminou o funil de boas-vindas.</div>
           </div>
 
           <div class="camp-filtro">
@@ -11666,6 +11686,8 @@ function campNova() {
   v('campResponder').value = '';
   v('campPorHora').value = '60';
   v('campModo').value = 'unica';
+  v('campRitmo').value = 'entrada';
+  v('campCarencia').value = 0;
   v('campEdTitulo').textContent = 'Nova campanha';
 
   /* Padrão: amanhã às 9h. Hora redonda de manhã é quando e-mail B2B é lido,
@@ -11700,6 +11722,7 @@ function campTiraPasso(i) { campPassos.splice(i, 1); campRenderPassos(); }
 function campMudaPasso(i, campo, valor) {
   if (!campPassos[i]) return;
   campPassos[i][campo] = campo === 'dias_apos' ? (parseInt(valor, 10) || 0) : valor;
+  if (campo === 'data_fixa') campContar();
 }
 
 function campRenderPassos() {
@@ -11709,10 +11732,14 @@ function campRenderPassos() {
       '<div class="camp-passo-cab">' +
         '<b>E-mail ' + (i + 2) + '</b>' +
         '<span style="font-size:12px;color:var(--text3)">sai</span>' +
-        '<input class="form-input" type="number" min="1" max="365" value="' + (p.dias_apos || 0) + '" ' +
-          'onchange="campMudaPasso(' + i + ',\'dias_apos\',this.value)">' +
-        '<span style="font-size:12px;color:var(--text3)">' +
-          (campEhContinua() ? 'dias depois da entrada do lead' : 'dias depois do primeiro') + '</span>' +
+        (campEhCalendario()
+          ? '<input class="form-input" type="date" value="' + campEscapa(p.data_fixa || '') + '" ' +
+              'onchange="campMudaPasso(' + i + ',\'data_fixa\',this.value)">' +
+            '<span style="font-size:12px;color:var(--text3)">nesta data, para todo mundo</span>'
+          : '<input class="form-input" type="number" min="1" max="365" value="' + (p.dias_apos || 0) + '" ' +
+              'onchange="campMudaPasso(' + i + ',\'dias_apos\',this.value)">' +
+            '<span style="font-size:12px;color:var(--text3)">' +
+              (campEhContinua() ? 'dias depois da entrada do lead' : 'dias depois do primeiro') + '</span>') +
         '<button onclick="campTiraPasso(' + i + ')">remover</button>' +
       '</div>' +
       '<input class="form-input" type="text" placeholder="Assunto deste e-mail" value="' + campEscapa(p.assunto) + '" ' +
@@ -11976,6 +12003,8 @@ async function campEditar(id) {
   v('campResponder').value = c.responder_para || '';
   campPoeRitmo(c.por_hora);
   v('campModo').value     = c.modo === 'continua' ? 'continua' : 'unica';
+  v('campRitmo').value    = c.ritmo_passos === 'calendario' ? 'calendario' : 'entrada';
+  v('campCarencia').value = c.carencia_dias || 0;
   v('campQuando').value   = campParaInput(c.agendada_para);
   v('campEdTitulo').textContent = 'Editar · ' + (c.nome || 'campanha');
 
@@ -12047,9 +12076,13 @@ function campMudaModo() {
   const mostra = (id, ver) => { const e = document.getElementById(id); if (e) e.style.display = ver ? '' : 'none'; };
   const texto = (id, t) => { const e = document.getElementById(id); if (e) e.innerHTML = t; };
 
-  mostra('campBlocoQuando', !cont);
-  mostra('campQuandoContinua', cont);
+  mostra('campBlocoRitmo', cont);
+  mostra('campBlocoCarencia', cont);
   mostra('campBlocoColada', !cont);
+  /* No calendário a data do e-mail 1 é um dado de verdade: é a data fixa do
+     primeiro envio. Nos outros casos ela não existe. */
+  mostra('campBlocoQuando', !cont || campEhCalendario());
+  mostra('campQuandoContinua', cont && !campEhCalendario());
 
   texto('campModoDica', cont
     ? 'Fica ligada esperando. Quem entrar na base e casar com o recorte começa a cadência pela data de entrada dele. ' +
@@ -12069,12 +12102,28 @@ function campMudaModo() {
       'O Captura ainda não lê respostas, então quem responder continua recebendo — tire a pessoa pelo descadastro ' +
       'ou pause a campanha. Deixe vazio para mandar só uma vez.');
 
+  texto('campRitmoDica', campEhCalendario()
+    ? 'Cada e-mail tem a sua data no calendário, igual para todo mundo. Quem entrar depois de uma data ' +
+      'não recebe o e-mail daquela data — ele pega a cadência a partir da próxima.'
+    : 'Os dias contam da data em que cada lead entrou na base. Cada um faz o próprio percurso, ' +
+      'na hora dele.');
+
+  const q = document.querySelector('label[for="campQuando"]');
+  if (q) q.textContent = (cont && campEhCalendario()) ? 'Data do e-mail 1' : 'Quando disparar';
+
   const b = document.getElementById('campBtnAgendar');
   if (b) b.textContent = cont ? 'Ligar automação' : 'Agendar disparo';
 
   campRenderPassos();
   campContar();
 }
+
+function campEhCalendario() {
+  const e = document.getElementById('campRitmo');
+  return campEhContinua() && !!e && e.value === 'calendario';
+}
+
+function campMudaRitmo() { campMudaModo(); }
 
 function campLeEditor() {
   const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
@@ -12088,6 +12137,8 @@ function campLeEditor() {
     por_hora: parseInt(v('campPorHora'), 10) || 60,
     quando: v('campQuando'),
     modo: campEhContinua() ? 'continua' : 'unica',
+    ritmo_passos: campEhCalendario() ? 'calendario' : 'entrada',
+    carencia_dias: Math.max(0, parseInt(v('campCarencia') || '0', 10) || 0),
   };
 }
 
@@ -12098,6 +12149,17 @@ function campValida(d, precisaQuando) {
   if (!campEhEmail(d.remetente_email)) { showToast('O e-mail do remetente não parece válido'); return false; }
   /* Contínua não tem data de disparo — cobrar uma seria pedir um dado que
      o motor nem olha. */
+  /* Calendário sem data é uma regra que nunca dispara: o motor procura passos
+     com data e não acha nenhum. Melhor barrar aqui do que ligar uma automação
+     silenciosa. */
+  if (d.modo === 'continua' && d.ritmo_passos === 'calendario') {
+    if (!d.quando) {
+      showToast('No modo calendário, o e-mail 1 precisa de data');
+      document.getElementById('campQuando').focus(); return false; }
+    const semData = campPassos.findIndex(p => !p.data_fixa);
+    if (semData >= 0) {
+      showToast('O e-mail ' + (semData + 2) + ' está sem data'); return false; }
+  }
   if (precisaQuando && d.modo !== 'continua' && !d.quando) {
     showToast('Escolha a data e a hora do disparo'); document.getElementById('campQuando').focus(); return false; }
   return true;
@@ -12115,6 +12177,8 @@ async function campGravar(estado) {
     agendada_para: d.quando ? new Date(d.quando).toISOString() : null,
     criado_por: meuId() || null, atualizado_em: new Date().toISOString(),
     modo: d.modo || 'unica', ancora: 'data_adicao',
+    ritmo_passos: d.ritmo_passos || 'entrada',
+    carencia_dias: d.carencia_dias || 0,
   };
   /* `ativa_desde` é o corte do retroativo e só pode ser escrito uma vez: na
      hora de ligar. Regravar a cada salvamento empurraria o corte para a
@@ -12131,7 +12195,8 @@ async function campGravar(estado) {
   if (campPassos.length) {
     const passos = campPassos.map((p, i) => ({
       id: id + '_p' + (i + 2), campanha_id: id, ordem: i + 2,
-      dias_apos: p.dias_apos || 1, assunto: p.assunto || d.assunto, corpo: p.corpo || d.corpo,
+      dias_apos: p.dias_apos || 1, data_fixa: p.data_fixa || null,
+      assunto: p.assunto || d.assunto, corpo: p.corpo || d.corpo,
     }));
     const { error: e2 } = await sb.from('campanha_passos').insert(passos);
     if (e2) { showToast('Campanha salva, mas a cadência falhou: ' + e2.message); }
@@ -12212,12 +12277,16 @@ async function campExcluir() {
    do retroativo é gravado em campGravar e nunca mais muda. */
 async function campLigarContinua(d) {
   const passos = 1 + campPassos.length;
+  const cal = d.ritmo_passos === 'calendario';
   const ok = confirm(
     'Ligar a automação?\n\n' +
     'Recorte: ' + (d.publico || 'base total') + '\n' +
-    passos + ' e-mail(s) por lead, contados da data em que ele entrou na base\n' +
+    passos + ' e-mail(s) por lead, ' +
+      (cal ? 'em datas fixas do calendário' : 'contados da data em que ele entrou na base') + '\n' +
+    (d.carencia_dias ? 'Só pega quem já tem ' + d.carencia_dias + ' dias de base\n' : '') +
     'No ritmo de ' + d.por_hora + ' por hora\n\n' +
-    'Vale só daqui para frente: quem já está na base hoje não recebe nada.\n' +
+    (cal ? 'Datas que já passaram não disparam nada.\n'
+         : 'Vale só daqui para frente: quem já está na base hoje não recebe nada.\n') +
     'Ela fica ligada até você pausar.');
   if (!ok) return;
 
@@ -12325,13 +12394,18 @@ async function campPintaRegra(c) {
   const { data: passos } = await sb.from('campanha_passos').select('*')
     .eq('campanha_id', c.id).order('ordem');
 
-  const linha = (dias, assunto, ordem) =>
-    '<div class="linha"><b>E-mail ' + ordem + '</b> · ' +
-      (dias === 0 ? 'no dia em que o lead entra' : dias + ' dias depois da entrada') +
+  const cal = c.ritmo_passos === 'calendario';
+
+  const linha = (quando, assunto, ordem) =>
+    '<div class="linha"><b>E-mail ' + ordem + '</b> · ' + quando +
       '<div class="sub">' + campEscapa(assunto || '(usa o assunto da campanha)') + '</div></div>';
 
-  const ancora = c.ancora === 'data_entrada'
-    ? 'a data em que o lead virou cliente' : 'a data em que o lead entrou na base';
+  const porDia = d => (d === 0 ? 'no dia em que o lead entra' : d + ' dias depois da entrada');
+
+  const ancora = cal
+    ? 'datas fixas no calendário, iguais para todo mundo'
+    : (c.ancora === 'data_entrada'
+        ? 'a data em que o lead virou cliente' : 'a data em que o lead entrou na base');
 
   el.innerHTML =
     '<div class="camp-bloco" style="margin-bottom:18px">' +
@@ -12342,14 +12416,21 @@ async function campPintaRegra(c) {
         '<div class="linha"><b>Conta a partir de</b><div class="sub">' + ancora + '</div></div>' +
         '<div class="linha"><b>Vale desde</b><div class="sub">' +
           (c.ativa_desde
-            ? campDataRot(c.ativa_desde) + ' — quem já estava na base antes disso nunca entra'
+            ? campDataRot(c.ativa_desde) + (cal
+                ? ' — datas anteriores a isso não disparam'
+                : ' — quem já estava na base antes disso nunca entra')
             : 'ainda não ligada') + '</div></div>' +
+        (c.carencia_dias
+          ? '<div class="linha"><b>Carência</b><div class="sub">só pega quem já tem ' +
+            c.carencia_dias + ' dias de base</div></div>' : '') +
         '<div class="linha"><b>Ritmo</b><div class="sub">' + (c.por_hora || 60) + ' e-mails por hora</div></div>' +
       '</div>' +
       '<div class="camp-bloco-t" style="margin-top:14px">A cadência</div>' +
       '<div class="camp-amostra" style="display:block">' +
-        linha(0, c.assunto, 1) +
-        (passos || []).map(p => linha(p.dias_apos || 0, p.assunto, p.ordem)).join('') +
+        linha(cal ? campDataRot(c.agendada_para) : porDia(0), c.assunto, 1) +
+        (passos || []).map(p => linha(
+            cal ? campDataRot(p.data_fixa) : porDia(p.dias_apos || 0),
+            p.assunto, p.ordem)).join('') +
       '</div>' +
       '<div class="camp-dica">O servidor confere a cada 10 minutos. Para parar sem perder o histórico, use Pausar.</div>' +
     '</div>';
