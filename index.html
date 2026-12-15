@@ -2049,17 +2049,27 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   #fecTabelaWrap table { min-width:1240px; }
   #fecTabelaWrap th, #fecTabelaWrap td { white-space:nowrap; }
   #fecTabelaWrap .td-empresa, #fecTabelaWrap .td-contato { white-space:normal; }
-  .sla-btns { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px; }
-  @media (max-width:1320px) { .sla-btns { grid-template-columns:1fr; } }
+  /* A celula da cadencia precisa de chao: sem largura minima a coluna encolhe,
+     e como o rotulo e o prazo sao os dois nowrap, um escorre por cima do outro. */
+  .sla-btns { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px;
+              min-width:340px; }
+  @media (max-width:1320px) { .sla-btns { grid-template-columns:1fr; min-width:200px; } }
+  #fecTabelaWrap td.td-cadencia { white-space:normal; }
   .fec-contato a { color: var(--text3); }
   .fec-sub select { width:auto; max-width:none !important; }
   #fecTabelaWrap td { vertical-align:top; }
   .sla-btn { display:flex; justify-content:space-between; align-items:center; gap:10px;
              width:100%; text-align:left; font-size:11.5px; font-weight:600; cursor:pointer;
              padding:6px 10px; border-radius:8px; border:1px solid var(--border);
-             background: var(--white); color: var(--text2); font-family:inherit; }
+             background: var(--white); color: var(--text2); font-family:inherit;
+             overflow:hidden; }
+  /* O rotulo cede primeiro e corta com reticencias; o prazo e curto e fica
+     inteiro, porque e ele que diz se o marco esta atrasado. */
+  .sla-btn .sla-rot { min-width:0; overflow:hidden; text-overflow:ellipsis;
+                      white-space:nowrap; }
   .sla-btn:hover { border-color: var(--primary); color: var(--text); }
-  .sla-btn .sla-prazo { font-size:10px; font-weight:600; color: var(--text3); white-space:nowrap; }
+  .sla-btn .sla-prazo { font-size:10px; font-weight:600; color: var(--text3);
+                        white-space:nowrap; flex:0 0 auto; }
   .sla-btn.feito { background:#e7f5ee; border-color:#9fd6bd; color:#166c4a; }
   .sla-btn.feito .sla-prazo { color:#2f8c66; }
   .sla-btn.feito-atrasado { background:#fdf3dc; border-color:#e8ca8a; color:#8a5a08; }
@@ -7225,7 +7235,7 @@ function renderFecomercio() {
       <td>${selHTML(l.id,'plano',FEC_PLANOS,fecPlano(l), fecPlano(l)==='A definir'?'':'var(--text)')}</td>
       <td>${selHTML(l.id,'etapa',FEC_ETAPAS,et,FEC_COR_ETAPA[et])}</td>
       <td class="fec-sub">${selHTML(l.id,'subetapa',FEC_SUBETAPAS[et]||[],fecSub(l))}</td>
-      <td onclick="event.stopPropagation()"><div class="kc-sla">${seloSlaFec(l)}</div><div class="sla-btns" style="margin-top:6px">${botoesSlaFec(l)}</div></td>
+      <td class="td-cadencia" onclick="event.stopPropagation()"><div class="kc-sla">${seloSlaFec(l)}</div><div class="sla-btns" style="margin-top:6px">${botoesSlaFec(l)}</div></td>
     </tr>`;}).join('') + (totalPaginas > 1 ? `<tr><td colspan="8" style="padding:14px">
       <div style="display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap">
         <button class="btn-secondary" style="padding:6px 10px" ${_fecPagina<=1?'disabled':''} onclick="event.stopPropagation();irParaPaginaFec(${_fecPagina-1})">‹ Anterior</button>
@@ -9647,7 +9657,7 @@ function botoesSlaFec(l) {
                : (m.estado === 'vence_hoje' ? 'vence hoje' : `faltam ${m.restam}d`));
     return `<button type="button" class="${cls}" title="${info}"
       onclick="marcarSlaFec('${l.id}','${m.chave}')">
-      ${feito ? '✓ ' : ''}${m.rotulo}<span class="sla-prazo">${info}</span></button>`;
+      <span class="sla-rot">${feito ? '✓ ' : ''}${m.rotulo}</span><span class="sla-prazo">${info}</span></button>`;
   }).join('');
 }
 
