@@ -2899,7 +2899,7 @@ header .header-right{ margin-left:0 !important; }
         <button class="btn-secondary" id="campBtnExcluir" onclick="campExcluir()"
                 style="display:none;color:var(--danger,#c0392b)">Excluir campanha</button>
         <button class="btn-secondary" onclick="campSalvarRascunho()">Salvar rascunho</button>
-        <button class="btn-primary" onclick="campAgendar()">Agendar disparo</button>
+        <button class="btn-primary" id="campBtnAgendar" onclick="campAgendar()">Agendar disparo</button>
       </div>
     </div>
 
@@ -2912,6 +2912,15 @@ header .header-right{ margin-left:0 !important; }
           <div class="camp-bloco-t">1 · Para quem <small id="campResumoTopo"></small></div>
           <label class="form-label" for="campNome">Nome da campanha <small>(só para você se achar depois)</small></label>
           <input class="form-input" id="campNome" type="text" placeholder="Janeiro Branco · base FECOMERCIO">
+
+          <div class="camp-filtro">
+            <label class="form-label" for="campModo">Tipo de campanha</label>
+            <select class="form-input" id="campModo" onchange="campMudaModo()">
+              <option value="unica">Única — sai uma vez para quem está na mira agora</option>
+              <option value="continua">Contínua — fica ligada, cada lead novo entra sozinho</option>
+            </select>
+            <div class="camp-dica" id="campModoDica"></div>
+          </div>
 
           <div class="camp-filtro">
             <label class="form-label">Base <small>(nada marcado = todas)</small></label>
@@ -3005,8 +3014,10 @@ header .header-right{ margin-left:0 !important; }
 
           <label class="camp-check"><input type="checkbox" id="campParceiros" onchange="campLeTela()"> Incluir também os parceiros SST cadastrados</label>
 
+          <div id="campBlocoColada">
           <label class="form-label" for="campColada" style="margin-top:12px">E-mails colados à mão <small>(somam ao recorte; um por linha ou separados por vírgula)</small></label>
           <textarea class="form-input" id="campColada" rows="3" oninput="campLeTela()" placeholder="joao@empresa.com.br&#10;maria@outra.com.br"></textarea>
+          </div>
 
           <div class="camp-conta" id="campConta">—</div>
           <div class="camp-acoes-pub">
@@ -3018,9 +3029,12 @@ header .header-right{ margin-left:0 !important; }
 
         <div class="camp-bloco">
           <div class="camp-bloco-t">2 · Quando</div>
-          <label class="form-label" for="campQuando">Data e hora do primeiro envio</label>
-          <input class="form-input" id="campQuando" type="datetime-local">
-          <div class="camp-dica">Horário de Brasília. O servidor confere a fila a cada 10 minutos, então o disparo começa até 10 minutos depois da hora marcada.</div>
+          <div id="campBlocoQuando">
+            <label class="form-label" for="campQuando">Data e hora do primeiro envio</label>
+            <input class="form-input" id="campQuando" type="datetime-local">
+            <div class="camp-dica">O servidor confere a fila a cada 10 minutos, então o disparo começa até 10 minutos depois da hora marcada.</div>
+          </div>
+          <div class="camp-dica" id="campQuandoContinua" style="display:none"></div>
 
           <label class="form-label" for="campPorHora" style="margin-top:12px">Ritmo <small>(e-mails por hora)</small></label>
           <select class="form-input" id="campPorHora">
@@ -3062,7 +3076,7 @@ header .header-right{ margin-left:0 !important; }
 
         <div class="camp-bloco">
           <div class="camp-bloco-t">4 · Cadência — mais e-mails na mesma campanha <small>(opcional)</small></div>
-          <div class="camp-dica" style="margin-top:0">Os e-mails abaixo saem para <b>todo mundo</b> da seleção, contados a partir do primeiro envio. O Captura ainda não lê respostas, então quem responder continua recebendo — tire a pessoa pelo descadastro ou pause a campanha. Deixe vazio para mandar só uma vez.</div>
+          <div class="camp-dica" style="margin-top:0" id="campCadenciaDica">Os e-mails abaixo saem para <b>todo mundo</b> da seleção, contados a partir do primeiro envio. O Captura ainda não lê respostas, então quem responder continua recebendo — tire a pessoa pelo descadastro ou pause a campanha. Deixe vazio para mandar só uma vez.</div>
           <div id="campPassos"></div>
           <button class="btn-secondary" onclick="campAddPasso()" style="margin-top:10px">+ Adicionar e-mail à cadência</button>
         </div>
@@ -11604,7 +11618,9 @@ function campRenderTabela() {
         '<td><div class="nome">' + campEscapa(c.nome) + '</div>' +
           '<div class="sub">' + campEscapa(c.assunto) + '</div></td>' +
         '<td>' + campEscapa(campPublicoRot(c.publico)) + '</td>' +
-        '<td>' + campDataRot(c.agendada_para) + '</td>' +
+        '<td>' + (c.modo === 'continua'
+            ? 'contínua' + (c.ativa_desde ? ' · desde ' + campDataRot(c.ativa_desde) : ' · não ligada')
+            : campDataRot(c.agendada_para)) + '</td>' +
         '<td>' + prog + erro + '</td>' +
         '<td><span class="camp-selo ' + campEscapa(c.estado) + '">' + campEscapa(c.estado) + '</span></td>' +
         '</tr>';
@@ -11635,6 +11651,7 @@ function campNova() {
   v('campCorpo').value = '';
   v('campResponder').value = '';
   v('campPorHora').value = '60';
+  v('campModo').value = 'unica';
   v('campEdTitulo').textContent = 'Nova campanha';
 
   /* Padrão: amanhã às 9h. Hora redonda de manhã é quando e-mail B2B é lido,
@@ -11648,6 +11665,7 @@ function campNova() {
   campRenderPassos();
   campF = campFiltrosVazio();
   campPintaFiltros();
+  campMudaModo();
   /* Campanha nova não tem o que excluir; sem isto o botão ficaria aceso,
      sobrando da campanha que estava aberta antes. */
   campPintaExcluir();
@@ -11679,7 +11697,8 @@ function campRenderPassos() {
         '<span style="font-size:12px;color:var(--text3)">sai</span>' +
         '<input class="form-input" type="number" min="1" max="365" value="' + (p.dias_apos || 0) + '" ' +
           'onchange="campMudaPasso(' + i + ',\'dias_apos\',this.value)">' +
-        '<span style="font-size:12px;color:var(--text3)">dias depois do primeiro</span>' +
+        '<span style="font-size:12px;color:var(--text3)">' +
+          (campEhContinua() ? 'dias depois da entrada do lead' : 'dias depois do primeiro') + '</span>' +
         '<button onclick="campTiraPasso(' + i + ')">remover</button>' +
       '</div>' +
       '<input class="form-input" type="text" placeholder="Assunto deste e-mail" value="' + campEscapa(p.assunto) + '" ' +
@@ -11791,7 +11810,9 @@ function campContar() {
 
   el.className = 'camp-conta' + (n ? '' : ' vazio');
   if (!n) {
-    el.textContent = 'Nenhum e-mail válido neste recorte. Afrouxe um filtro ou cole uma lista.';
+    el.textContent = campEhContinua()
+      ? 'Ninguém casa com este recorte hoje — o que é normal numa campanha contínua. Ela espera os leads novos.'
+      : 'Nenhum e-mail válido neste recorte. Afrouxe um filtro ou cole uma lista.';
   } else {
     const semNome = r.lista.filter(x => !x.nome).length;
     const fora = [];
@@ -11799,8 +11820,14 @@ function campContar() {
     if (r.fora.descad)   fora.push(r.fora.descad + ' descadastrados');
     if (r.fora.descanso) fora.push(r.fora.descanso + ' em descanso');
     if (r.fora.repetidos) fora.push(r.fora.repetidos + ' repetidos');
+    /* Na contínua esse número não é "quem vai receber": é só o tamanho do
+       recorte hoje, e nenhum deles recebe, porque todos entraram antes de a
+       regra existir. Dizer "vão receber" aqui seria mentira. */
+    const cont = campEhContinua();
     el.innerHTML = '<b>' + n.toLocaleString('pt-BR') + '</b> ' +
-      (n === 1 ? 'pessoa vai receber' : 'pessoas vão receber') +
+      (cont ? (n === 1 ? 'pessoa casa com este recorte hoje — e <b>não</b> vai receber: a regra só vale para quem entrar de agora em diante'
+                       : 'pessoas casam com este recorte hoje — e <b>não</b> vão receber: a regra só vale para quem entrar de agora em diante')
+            : (n === 1 ? 'pessoa vai receber' : 'pessoas vão receber')) +
       (fora.length ? '<br><span class="camp-fora">Fora: ' + fora.join(' · ') + '</span>' : '') +
       (semNome ? '<br><span class="camp-fora">' + semNome +
         ' sem nome cadastrado — para essas o {{primeiro_nome}} sai vazio</span>' : '') +
@@ -11928,6 +11955,7 @@ async function campEditar(id) {
   v('campDeEmail').value  = c.remetente_email || '';
   v('campResponder').value = c.responder_para || '';
   campPoeRitmo(c.por_hora);
+  v('campModo').value     = c.modo === 'continua' ? 'continua' : 'unica';
   v('campQuando').value   = campParaInput(c.agendada_para);
   v('campEdTitulo').textContent = 'Editar · ' + (c.nome || 'campanha');
 
@@ -11942,6 +11970,7 @@ async function campEditar(id) {
   });
 
   campMostrar('editor');
+  campMudaModo();
   campPintaFiltros();
 
   const { data, error } = await sb.from('campanha_passos').select('*')
@@ -11981,6 +12010,52 @@ function campAvisaFiltroSumido(salvos) {
 
 /* ── gravar ─────────────────────────────────────────────────────────────── */
 
+/* Campanha contínua é uma REGRA, não uma lista: ela não tem destinatário
+   fixo nem data de disparo. Cada lead que entrar e casar com o recorte
+   começa a própria cadência, contada a partir da data dele. É o que faz a
+   lista nova de clientes de todo mês não precisar de campanha nova. */
+function campEhContinua() {
+  const e = document.getElementById('campModo');
+  return !!e && e.value === 'continua';
+}
+
+/* A tela de campanha única pergunta coisas que não existem na contínua
+   (data do disparo, e-mails colados) e explica a cadência pelo primeiro
+   envio, que na contínua não é uma data só. Troca o que muda. */
+function campMudaModo() {
+  const cont = campEhContinua();
+  const mostra = (id, ver) => { const e = document.getElementById(id); if (e) e.style.display = ver ? '' : 'none'; };
+  const texto = (id, t) => { const e = document.getElementById(id); if (e) e.innerHTML = t; };
+
+  mostra('campBlocoQuando', !cont);
+  mostra('campQuandoContinua', cont);
+  mostra('campBlocoColada', !cont);
+
+  texto('campModoDica', cont
+    ? 'Fica ligada esperando. Quem entrar na base e casar com o recorte começa a cadência pela data de entrada dele. ' +
+      'Vale só de hoje em diante: quem já estava na base não recebe nada.'
+    : 'A lista é montada agora e não muda mais. Lead que entrar depois não recebe.');
+
+  texto('campQuandoContinua', cont
+    ? 'Campanha contínua não tem data de disparo. Ela liga agora e fica valendo; o servidor confere a cada 10 minutos ' +
+      'se algum lead novo venceu um passo da cadência. Para parar, pause a campanha.'
+    : '');
+
+  texto('campCadenciaDica', cont
+    ? 'Na campanha contínua os dias contam <b>a partir da data em que o lead entrou na base</b>, não de um disparo. ' +
+      'O e-mail 1 sai no dia da entrada; os de baixo, nos dias que você marcar. O Captura ainda não lê respostas, ' +
+      'então quem responder continua recebendo — tire a pessoa pelo descadastro ou pause a campanha.'
+    : 'Os e-mails abaixo saem para <b>todo mundo</b> da seleção, contados a partir do primeiro envio. ' +
+      'O Captura ainda não lê respostas, então quem responder continua recebendo — tire a pessoa pelo descadastro ' +
+      'ou pause a campanha. Deixe vazio para mandar só uma vez.');
+
+  const b = document.getElementById('campBtnAgendar');
+  if (b) b.textContent = cont ? 'Ligar automação' : 'Agendar disparo';
+
+  campRenderPassos();
+  campContar();
+}
+
 function campLeEditor() {
   const v = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   return {
@@ -11992,6 +12067,7 @@ function campLeEditor() {
     remetente_email: v('campDeEmail'), responder_para: v('campResponder') || null,
     por_hora: parseInt(v('campPorHora'), 10) || 60,
     quando: v('campQuando'),
+    modo: campEhContinua() ? 'continua' : 'unica',
   };
 }
 
@@ -12000,7 +12076,10 @@ function campValida(d, precisaQuando) {
   if (!d.assunto) { showToast('Escreva o assunto'); document.getElementById('campAssunto').focus(); return false; }
   if (!d.corpo)   { showToast('Escreva a mensagem'); document.getElementById('campCorpo').focus(); return false; }
   if (!campEhEmail(d.remetente_email)) { showToast('O e-mail do remetente não parece válido'); return false; }
-  if (precisaQuando && !d.quando) { showToast('Escolha a data e a hora do disparo'); document.getElementById('campQuando').focus(); return false; }
+  /* Contínua não tem data de disparo — cobrar uma seria pedir um dado que
+     o motor nem olha. */
+  if (precisaQuando && d.modo !== 'continua' && !d.quando) {
+    showToast('Escolha a data e a hora do disparo'); document.getElementById('campQuando').focus(); return false; }
   return true;
 }
 
@@ -12015,7 +12094,15 @@ async function campGravar(estado) {
     responder_para: d.responder_para, por_hora: d.por_hora, estado: estado,
     agendada_para: d.quando ? new Date(d.quando).toISOString() : null,
     criado_por: meuId() || null, atualizado_em: new Date().toISOString(),
+    modo: d.modo || 'unica', ancora: 'data_adicao',
   };
+  /* `ativa_desde` é o corte do retroativo e só pode ser escrito uma vez: na
+     hora de ligar. Regravar a cada salvamento empurraria o corte para a
+     frente e faria a campanha esquecer os leads da semana. */
+  if (d.modo === 'continua' && estado === 'enviando') {
+    const antes = CAMPANHAS.find(x => x.id === id);
+    if (!antes || !antes.ativa_desde) linha.ativa_desde = new Date().toISOString();
+  }
   const { data, error } = await sb.from('campanhas').upsert(linha, { onConflict: 'id' }).select('id');
   if (error) { showToast('Erro ao salvar: ' + error.message); return null; }
   if (!data || !data.length) { showToast('A nuvem recusou gravar a campanha'); return null; }
@@ -12101,10 +12188,37 @@ async function campExcluir() {
   renderCampanhas();
 }
 
+/* Ligar é só mudar o estado: a campanha passa a existir como regra. O corte
+   do retroativo é gravado em campGravar e nunca mais muda. */
+async function campLigarContinua(d) {
+  const passos = 1 + campPassos.length;
+  const ok = confirm(
+    'Ligar a automação?\n\n' +
+    'Recorte: ' + (d.publico || 'base total') + '\n' +
+    passos + ' e-mail(s) por lead, contados da data em que ele entrou na base\n' +
+    'No ritmo de ' + d.por_hora + ' por hora\n\n' +
+    'Vale só daqui para frente: quem já está na base hoje não recebe nada.\n' +
+    'Ela fica ligada até você pausar.');
+  if (!ok) return;
+
+  const r = await campGravar('enviando');
+  if (!r) return;
+  showToast('Automação ligada — leads novos entram sozinhos');
+  _campCarregado = false;
+  campMostrar('lista');
+  renderCampanhas();
+}
+
 async function campAgendar() {
   if (!podeEditar(true)) return;
   const d = campLeEditor();
   if (!campValida(d, true)) return;
+
+  /* Contínua não monta fila aqui: ela só liga. Quem monta é a varredura do
+     servidor, a cada 10 minutos, conforme cada lead vence um passo. Montar
+     agora seria voltar a ser uma lista — e despejaria a cadência inteira na
+     cara de quem já está na base. */
+  if (d.modo === 'continua') return campLigarContinua(d);
 
   const pessoas = campDestinatarios(campF).lista;
   if (!pessoas.length) { showToast('Nenhum e-mail válido nesta seleção'); return; }
