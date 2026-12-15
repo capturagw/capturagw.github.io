@@ -2928,6 +2928,15 @@ header .header-right{ margin-left:0 !important; }
           </div>
 
           <div class="camp-filtro">
+            <label class="form-label" for="campDono">Dono do lead</label>
+            <select class="form-input" id="campDono" onchange="campLeTela()">
+              <option value="todos">Qualquer dono</option>
+              <option value="sem">Sem dono (pool)</option>
+              <option value="com">Só quem já tem dono</option>
+            </select>
+          </div>
+
+          <div class="camp-filtro">
             <label class="form-label">Status no funil <small>(nada marcado = todos; perdido nunca recebe)</small></label>
             <div class="camp-chips" id="campChipStatus"></div>
           </div>
@@ -11342,7 +11351,7 @@ let campDescad = new Set();
 let campUltimoEnvio = {};
 
 function campFiltrosVazio() {
-  return { bases: [], status: [], situacao: 'todos', vidasMin: null, vidasMax: null,
+  return { bases: [], status: [], situacao: 'todos', dono: 'todos', vidasMin: null, vidasMax: null,
            setores: [], ufs: [], pacotes: [], entrouDe: '', entrouAte: '',
            clienteDe: '', clienteAte: '', descansoDias: 0, parceiros: false, colada: '' };
 }
@@ -11416,6 +11425,11 @@ function campCasa(l, f) {
   if (f.situacao === 'nao_clientes' && st === 'Fechado') return false;
   if (f.situacao === 'negociando'   && st !== 'Contatado' && st !== 'Negociação') return false;
   if (f.situacao === 'nunca'        && (st !== 'Novo Lead' || l.ultima_interacao)) return false;
+  /* Lead sem dono é o pool: ninguém está trabalhando, então é quem a campanha
+     pode abordar sem atropelar a cadência de um SDR. O inverso também serve,
+     para falar só com quem já tem alguém cuidando. */
+  if (f.dono === 'sem' && l.dono) return false;
+  if (f.dono === 'com' && !l.dono) return false;
   const v = (l.vidas == null || l.vidas === '') ? null : Number(l.vidas);
   if (f.vidasMin != null && (v == null || v < f.vidasMin)) return false;
   if (f.vidasMax != null && (v == null || v > f.vidasMax)) return false;
@@ -11483,6 +11497,8 @@ function campDescricao(f) {
   if (f.situacao === 'nao_clientes') p.push('ainda não clientes');
   if (f.situacao === 'negociando')   p.push('em negociação');
   if (f.situacao === 'nunca')        p.push('nunca contatados');
+  if (f.dono === 'sem') p.push('sem dono');
+  if (f.dono === 'com') p.push('com dono');
   if (f.status.length)  p.push(f.status.join('/'));
   if (f.vidasMin != null || f.vidasMax != null) {
     p.push((f.vidasMin != null ? f.vidasMin : 0) + '–' +
@@ -11730,6 +11746,7 @@ function campLeTela() {
   const v = id => { const e = document.getElementById(id); return e ? e.value : ''; };
   const num = id => { const t = v(id).trim(); return t === '' ? null : (parseInt(t, 10) || 0); };
   campF.situacao     = v('campSituacao') || 'todos';
+  campF.dono         = v('campDono') || 'todos';
   campF.vidasMin     = num('campVidasMin');
   campF.vidasMax     = num('campVidasMax');
   campF.entrouDe     = v('campEntrouDe');
@@ -11834,6 +11851,7 @@ function campPintaFiltros() {
   poe('campClienteDe', campF.clienteDe);
   poe('campClienteAte', campF.clienteAte);
   poe('campSituacao',  campF.situacao || 'todos');
+  poe('campDono',      campF.dono || 'todos');
   poe('campDescanso',  String(campF.descansoDias || 0));
   poe('campColada',    campF.colada);
   const par = document.getElementById('campParceiros');
