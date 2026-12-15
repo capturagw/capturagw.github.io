@@ -9866,6 +9866,9 @@ function cartao(valor, rotulo, cor, nota) {
    a promoção de status, para não perder lead cujo único registro é esse.
    Contar a promoção como toque inflaria a atividade: o toque que promove o
    lead grava os dois eventos, e uma abordagem viraria duas. */
+const IMPLICA_RESPOSTA = [EV_RESPONDEU, EV_SQL, 'Reunião agendada', EV_REU_OK];
+const IMPLICA_SQL       = [EV_SQL, 'Reunião agendada', EV_REU_OK];
+
 const ehToque = h => !!h && (h.campo === 'contato' || (h.tipo || '') === 'Contatado');
 const ehAbordagem = h => ehToque(h) || (!!h && h.campo === 'status' && h.para === 'Contatado');
 
@@ -9879,9 +9882,16 @@ function metricasSDR() {
      toques conta a atividade, que é maior — a mesma empresa leva WhatsApp,
      e-mail e ligação. Taxa de resposta se mede sobre leads, não sobre toques. */
   const abordados = base.filter(abordadoNoPeriodo);
+  /* O funil é encaixado: quem foi à reunião respondeu, e quem foi qualificado
+     também. Contar só o clique literal em 'Respondeu' produzia a incoerência
+     de 2 reuniões realizadas com 0 respostas — e uma taxa de resposta 0% numa
+     rosca que mostrava reunião feita. Cada degrau implica os de baixo. */
+  const implicaResposta = IMPLICA_RESPOSTA, implicaSql = IMPLICA_SQL;
   const toques = base.reduce((s, l) => s + toquesNoPeriodo(l).length, 0);
-  const responderam = comEventoNoPeriodo(base, EV_RESPONDEU);
-  const sqls = comEventoNoPeriodo(base, EV_SQL);
+  const comAlgum = tipos => base.filter(l => (l.historico || []).some(
+    h => tipos.includes(h.tipo || '') && dentroPeriodo(h.quando)));
+  const responderam = comAlgum(implicaResposta);
+  const sqls = comAlgum(implicaSql);
   const agendadas = comEventoNoPeriodo(base, 'Reunião agendada');
   const feitas = comEventoNoPeriodo(base, EV_REU_OK);
   const faltaram = comEventoNoPeriodo(base, EV_REU_NAO);
@@ -10012,8 +10022,21 @@ function selosEstado(itens) {
     `<span class="rc-selo"><i style="background:${i.cor}"></i>${i.valor} ${esc(i.rotulo)}</span>`).join('')}</div>`;
 }
 
+/* Em 15/12/2026 a base não tinha NENHUM registro de 'Respondeu', 'SQL' ou
+   'Reunião realizada' — ninguém nunca usou os quatro botões do modal. Com o
+   volume de abordagem finalmente certo, a taxa de resposta passaria a exibir
+   um 0% convicto sobre 135 leads, o que é mentira: não é "ninguém respondeu",
+   é "ninguém anotou". Enquanto o time não marcar nada em lugar nenhum, o
+   indicador mostra '—' e diz o que falta fazer. Quando houver qualquer
+   marcação, um 0% do mês passa a ser um 0% de verdade e aparece como tal. */
+function semRegistroDe(tipos) {
+  return !leads.some(l => (l.historico || []).some(h => tipos.includes(h.tipo || '')));
+}
+
 function painelSDR() {
   const m = metricasSDR();
+  const nuncaResposta = semRegistroDe(IMPLICA_RESPOSTA);
+  const nuncaReuniao  = semRegistroDe([EV_REU_OK, EV_REU_NAO]);
   const taxa = pct(m.responderam.length, m.abordados.length);
   const show = m.comparecimento ? pct(m.feitas.length, m.comparecimento) : null;
   // O funil NÃO é part-to-whole: cada etapa está contida na anterior, e
@@ -10030,7 +10053,10 @@ function painelSDR() {
     { nome: 'Reunião realizada',        valor: fFeita, cor: RAMPA5[4] },
     { nome: 'Qualificado, sem reunião', valor: fSql,   cor: RAMPA5[3] },
     { nome: 'Respondeu, sem qualificar',valor: fResp,  cor: RAMPA5[1] },
-    { nome: 'Sem resposta',             valor: Math.max(fNada, 0), cor: COR_AUSENTE },
+    /* 'Sem resposta' afirma que o lead não respondeu. Sem nenhuma marcação
+       na base, o certo é dizer que não há registro. */
+    { nome: nuncaResposta ? 'Sem resposta registrada' : 'Sem resposta',
+      valor: Math.max(fNada, 0), cor: COR_AUSENTE },
   ];
   return `
     <div class="g-painel">
@@ -10039,10 +10065,14 @@ function painelSDR() {
       <div class="hoje-stats">
         ${cartao(m.abordados.length, 'Leads abordados', 'var(--primary)',
           m.toques + (m.toques === 1 ? ' toque no período' : ' toques no período'))}
-        ${cartao(m.abordados.length ? taxa + '%' : '—', 'Taxa de resposta', 'var(--text)',
-          m.abordados.length ? m.responderam.length + ' de ' + m.abordados.length : 'nenhum lead abordado no período')}
+        ${cartao(!m.abordados.length || nuncaResposta ? '—' : taxa + '%', 'Taxa de resposta', 'var(--text)',
+          !m.abordados.length ? 'nenhum lead abordado no período'
+            : nuncaResposta ? 'ninguém marcou “Respondeu” ainda — o botão fica no modal do lead'
+            : m.responderam.length + ' de ' + m.abordados.length)}
         ${cartao(show === null ? '—' : show + '%', 'Show rate', 'var(--text)',
-          show === null ? 'nenhuma reunião encerrada' : m.feitas.length + ' de ' + m.comparecimento + ' reuniões')}
+          nuncaReuniao ? 'ninguém marcou reunião realizada ou falta ainda'
+            : show === null ? 'nenhuma reunião encerrada'
+            : m.feitas.length + ' de ' + m.comparecimento + ' reuniões')}
       </div>
       ${graficoRosca(fatias, {
         titulo: 'Onde parou cada lead abordado',
