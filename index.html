@@ -5211,10 +5211,12 @@ function launchConfetti() {
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 function init() {
+  /* Nada de lead antes de saber quem entrou. O cache so volta em aposLogin,
+     e so se for do mesmo usuario. */
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     const data = JSON.parse(saved);
-    leads = data.leads || [];
+    leads = [];
     document.getElementById('lastUpdate').textContent =
       'Atualizado: ' + (data.lastSave || '—');
   }
@@ -5257,8 +5259,12 @@ function checkAutoInbox() {
 }
 
 function save() {
+  /* O cache carrega o id de quem o escreveu. Sem dono, a base inteira de um
+     master ficava no navegador e aparecia inteira para o proximo que
+     entrasse ali -- um comissionado via 1.686 leads que o banco nega. */
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     leads,
+    dono: (window.CAPTURA && window.CAPTURA.user && window.CAPTURA.user.id) || null,
     lastSave: new Date().toLocaleString('pt-BR')
   }));
   document.getElementById('lastUpdate').textContent =
@@ -9391,7 +9397,10 @@ function atualizarHeaderUser() {
     }
     const coroa = '<svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px;margin-left:6px" title="Master"><path d="M3 8.5l4.2 3.1L12 5l4.8 6.6L21 8.5 19.2 19H4.8z" fill="#f3b24a" stroke="#e08e2a" stroke-width="1.1" stroke-linejoin="round"/></svg>';
     const b = chip.querySelector('.who b'); if (b) b.innerHTML = (u.nome || u.email) + (u.papel === 'master' ? coroa : '');
-    const sp = chip.querySelector('.who span'); if (sp) sp.textContent = u.papel === 'master' ? 'Master' : 'Vendedor(a)';
+    /* Dizia 'Vendedor(a)' para todo mundo que nao fosse master, o que fazia um
+       comissionado parecer vendedor na tela. */
+    const sp = chip.querySelector('.who span');
+    if (sp) sp.textContent = PAPEIS[u.papel] || u.papel || '—';
   }
   const tabEq = document.getElementById('apptab-equipe');
   if (tabEq) tabEq.style.display = (u.papel === 'master') ? '' : 'none';
@@ -9407,7 +9416,14 @@ function atualizarHeaderUser() {
     bs.onclick = abrirModalSenha;
     hr.appendChild(bs);
     const b = document.createElement('button'); b.id = 'btnSair'; b.className = 'btn-sair'; b.textContent = 'Sair';
-    b.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    b.onclick = async () => {
+      /* Sair tem de levar a base junto. Senao ela fica no computador esperando
+         o proximo login. */
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      leads = [];
+      await sb.auth.signOut();
+      location.reload();
+    };
     hr.appendChild(b);
   }
 }
@@ -9445,13 +9461,36 @@ async function fazerLogin() {
   await aposLogin(data.session);
 }
 
+/* Devolve o cache local so quando ele e desta pessoa. Cache sem dono e de
+   antes desta regra: trata como de ninguem e joga fora. */
+function cacheDoUsuario(uid) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
+  if (!saved) return null;
+  if (!saved.dono || saved.dono !== uid) { localStorage.removeItem(STORAGE_KEY); return null; }
+  return saved;
+}
+
 async function aposLogin(session) {
   // perfil + papel
-  let papel = 'vendedor', nome = session.user.email, foto = '';
-  try {
-    const { data: perfil } = await sb.from('perfis').select('nome,papel').eq('id', session.user.id).single();
-    if (perfil) { papel = perfil.papel || 'vendedor'; nome = perfil.nome || session.user.email; }
-  } catch (e) {}
+  /* Se o papel nao for lido, o antigo padrao era 'vendedor' -- o papel que ve
+     a base inteira. Errar para o lado permissivo e o erro caro aqui: melhor
+     entrar sem poder nenhum e dizer o que houve. */
+  let papel = null, nome = session.user.email, foto = '';
+  for (let tentativa = 0; tentativa < 2 && papel === null; tentativa++) {
+    try {
+      const { data: perfil, error } = await sb.from('perfis')
+        .select('nome,papel').eq('id', session.user.id).single();
+      if (error) throw error;
+      if (perfil) { papel = perfil.papel || 'leitura'; nome = perfil.nome || session.user.email; }
+    } catch (e) {
+      console.warn('Captura: não deu para ler o perfil —', e.message || e);
+    }
+  }
+  if (papel === null) {
+    papel = 'leitura';
+    setTimeout(() => showToast('Não deu para confirmar o seu nível de acesso — entrando só para consulta. Recarregue a página.'), 600);
+  }
   // foto é OPCIONAL e fica num select à parte — se a coluna ainda não existir, não pode quebrar o login/papel
   try {
     const { data: pf } = await sb.from('perfis').select('foto_url').eq('id', session.user.id).single();
@@ -9480,7 +9519,7 @@ async function aposLogin(session) {
     leads = cloud.map(r => { if (r.reuniao_data) r.reuniao_data = String(r.reuniao_data).slice(0,16); return r; }); // todos veem todos os leads (1ª fase colaborativa)
     // RESGATE: leads que existem só no navegador (não subiram para a nuvem) não podem ser apagados — sobem agora
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      const saved = cacheDoUsuario(session.user.id);
       const locais = (saved && saved.leads) || [];
       const idsNuvem = new Set(cloud.map(r => r.id));
       const orfaos = locais.filter(l => l && l.id && !idsNuvem.has(l.id));
@@ -9492,7 +9531,10 @@ async function aposLogin(session) {
       }
     } catch (e) { console.warn('resgate de leads locais', e); }
   } else {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    /* A nuvem nao devolveu nada. Isso pode ser base vazia -- ou um usuario que
+       so enxerga os proprios leads e nao tem nenhum. Reaproveitar o cache aqui
+       era o vazamento: mostrava, e tentava re-subir, a base de outra pessoa. */
+    const saved = cacheDoUsuario(session.user.id);
     leads = (saved && saved.leads) || [];
     if (leads.length) { await pushLeads(leads); showToast('Seus leads foram migrados para a nuvem'); }
   }
