@@ -2152,6 +2152,15 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kanban-card .kc-tel { font-size:11.5px; color:var(--text2); margin-top:3px;
                          font-variant-numeric:tabular-nums; letter-spacing:.2px; }
   .kanban-card .kc-sem { opacity:.55; font-style:italic; }
+  .kanban-card .kc-linha { display:flex; align-items:center; gap:8px;
+                           justify-content:space-between; margin-top:3px; }
+  .kanban-card .kc-linha .kc-tel { margin-top:0; }
+  .kanban-card .kc-zap { display:inline-flex; align-items:center; gap:4px;
+    flex:0 0 auto; font-size:10.5px; font-weight:700; letter-spacing:.2px;
+    padding:3px 8px; border-radius:999px; text-decoration:none;
+    color:#0b6b3a; background:#e4f5ea; border:1px solid #bfe3cd; }
+  .kanban-card .kc-zap:hover { background:#d4eede; border-color:#9fd4b6; }
+  .kanban-card .kc-zap .ic { width:11px; height:11px; }
   .bloco-origem { border:1px solid var(--borda); border-radius:10px; padding:12px 14px;
                   margin:0 0 14px; background:var(--bg2); }
   .bloco-origem .bo-t { font-size:11px; font-weight:800; letter-spacing:.6px;
@@ -6744,11 +6753,20 @@ function funilCard(l) {
      sem telefone — ele estava gravado, só não aparecia aqui. Quem trabalha o
      funil precisa do número à vista para ligar sem abrir o lead. */
   const tel = funilTel(l.telefone);
+  /* O botão abre a conversa, sem mandar nada: quem escreve é a pessoa.
+     stopPropagation para o clique não abrir o lead por baixo. */
+  const digitos = String(l.telefone || '').replace(/\D/g, '');
+  const zap = digitos.length >= 10
+    ? '<a class="kc-zap" target="_blank" rel="noopener" onclick="event.stopPropagation()"' +
+      ' title="Abrir conversa no WhatsApp" href="https://wa.me/' +
+      (digitos.startsWith('55') ? digitos : '55' + digitos) + '">' +
+      '<svg class="ic"><use href="#i-chat"/></svg>WhatsApp</a>'
+    : '';
   return '<div class="kanban-card" draggable="true" ondragstart="funilPega(event, \'' +
     funilEsc(l.id) + '\')" onclick="openDetail(\'' + funilEsc(l.id) + '\')">' +
     '<div class="kc-emp">' + funilEsc(l.empresa || 'Sem nome') + '</div>' +
     (l.nome_contato ? '<div class="kc-con">' + funilEsc(l.nome_contato) + '</div>' : '') +
-    (tel ? '<div class="kc-tel">' + funilEsc(tel) + '</div>'
+    (tel ? '<div class="kc-linha"><span class="kc-tel">' + funilEsc(tel) + '</span>' + zap + '</div>'
          : (l.email ? '<div class="kc-tel kc-sem">sem telefone</div>' : '')) +
     '<div class="kc-pe">' + funilSelo(l, o) +
       (l.vidas ? '<span class="kc-vidas">' + l.vidas + ' colab.</span>' : '') + '</div>' +
