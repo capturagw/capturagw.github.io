@@ -1366,6 +1366,16 @@
   .cal-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 10.5px; color: var(--text3); }
   .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
   .cal-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  /* Meu ambiente: o calendário divide a linha com as metas (17/12/2026).
+     Antes ele ocupava a largura toda abaixo, e a metade direita das metas
+     ficava vazia. Dias compactos, sem aspect-ratio, para caber ao lado. */
+  #appview-hoje .cover-grid { padding: 0; margin-bottom: 16px; align-items: start; }
+  #appview-hoje .cal-day { aspect-ratio: auto; min-height: 50px; }
+  #appview-hoje #calResumoCard .cal-legend { gap: 6px 12px; }
+  .kanban-pag { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 4px 2px; font-size: 11.5px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .kanban-pag button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--white); color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; font-family: inherit; }
+  .kanban-pag button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .kanban-pag button:disabled { opacity: .35; cursor: default; }
 
   /* ─── HISTÓRICO no modal ──────────────────────────── */
   .hist-list { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
@@ -2584,8 +2594,7 @@ header .header-right{ margin-left:0 !important; }
       <div id="metaIndividualBody"></div>
     </div>
   </div>
-</div>
-  <div class="cover-card" id="calResumoCard" style="margin-bottom:16px">
+  <div class="cover-card" id="calResumoCard">
     <div class="cover-hd"><span class="t" id="calTitulo">Resumo do mês</span></div>
     <div class="cal-grid" id="calGrid"></div>
     <div class="cal-legend">
@@ -2597,6 +2606,7 @@ header .header-right{ margin-left:0 !important; }
       <span><i class="cd-fech" style="background:#1f9d6b"></i>Fechados</span>
     </div>
   </div>
+</div>
     <div class="agenda-semana" id="agendaSemana"></div>
     <div class="reunioes-agenda" id="reunioesAgenda"></div>
     <div class="hoje-stats" id="hojeStats"></div>
@@ -6185,6 +6195,11 @@ function deleteLead() {
 
 // ── ADD LEAD ──────────────────────────────────────────────────────────────────
 function openAddLead() { document.getElementById('addModal').classList.add('open'); }
+/* O botão "Novo lead" do Kanban do Pipeline chamava abrirNovoLead(), que
+   nunca existiu: o clique dava ReferenceError em silêncio e nenhuma tela
+   abria (relatado em 17/12/2026). Abre o mesmo cadastro; o lead manual já
+   nasce com etapa 'novo' e cai na primeira coluna. */
+function abrirNovoLead() { openAddLead(); }
 
 async function saveNewLead() {
   const empresa = document.getElementById('addEmpresa').value.trim();
@@ -6224,6 +6239,7 @@ async function saveNewLead() {
   save();
   populateSetorFilter();
   renderLeads();
+  try { if (typeof renderFunil === 'function') renderFunil(); } catch (e) { console.warn('funil', e); }
   closeModal('addModal');
   /* Avisa só depois que a nuvem confirmou: dizer "adicionado" antes de gravar
      foi exatamente o que escondeu o problema por semanas. */
@@ -6572,6 +6588,18 @@ function funilPorTipo(ls) {
   return { titulo: 'Que tipo de empresa', fatias: fatias };
 }
 
+/* 20 cartões por página em cada coluna. "Contatado" sozinha passava de 150
+   e a tela descia sem fim (pedido de 17/12/2026). A página de cada coluna
+   fica guardada aqui e é ajustada se o filtro encolher a coluna. */
+const FUNIL_POR_PAG = 20;
+const _funilPag = {};
+function funilPagina(etapa, passo) {
+  _funilPag[etapa] = Math.max(1, (_funilPag[etapa] || 1) + passo);
+  renderFunil();
+  /* O botão fica no pé da coluna; sem isso a página nova começa fora da tela. */
+  const col = document.querySelector('#funilKanban .kanban-col[data-etapa="' + etapa + '"]');
+  if (col && col.getBoundingClientRect().top < 0) col.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 function renderFunil() {
   const box = document.getElementById('funilKanban'); if (!box) return;
   funilMontaFiltros();
@@ -6592,8 +6620,8 @@ function renderFunil() {
         (valor ? '<div class="kanban-valor">' + funilMoeda(valor) + '</div>' : '') +
       '</div>' +
       '<div class="kanban-body">' +
-        (col.length ? col.map(funilCard).join('') : '<div class="kanban-vazio">Nada aqui.</div>') +
-      '</div></div>';
+        (col.length ? funilFatia(e.k, col).map(funilCard).join('') : '<div class="kanban-vazio">Nada aqui.</div>') +
+      '</div>' + funilPaginador(e.k, col.length) + '</div>';
   }).join('');
 
   funilGraficos();
@@ -6659,6 +6687,23 @@ const funilMoeda = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 
 /* ── arrastar e soltar ── */
 let funilArrastando = null;
+function funilFatia(etapa, col) {
+  const total = Math.max(1, Math.ceil(col.length / FUNIL_POR_PAG));
+  const pag = Math.min(Math.max(1, _funilPag[etapa] || 1), total);
+  _funilPag[etapa] = pag;
+  return col.slice((pag - 1) * FUNIL_POR_PAG, pag * FUNIL_POR_PAG);
+}
+function funilPaginador(etapa, n) {
+  if (n <= FUNIL_POR_PAG) return '';
+  const total = Math.ceil(n / FUNIL_POR_PAG);
+  const pag = _funilPag[etapa] || 1;
+  const de = (pag - 1) * FUNIL_POR_PAG + 1, ate = Math.min(pag * FUNIL_POR_PAG, n);
+  return '<div class="kanban-pag">' +
+    '<button type="button" aria-label="Página anterior" onclick="funilPagina(\'' + etapa + '\', -1)"' + (pag <= 1 ? ' disabled' : '') + '>‹</button>' +
+    '<span>' + de + '–' + ate + ' de ' + n + '</span>' +
+    '<button type="button" aria-label="Próxima página" onclick="funilPagina(\'' + etapa + '\', 1)"' + (pag >= total ? ' disabled' : '') + '>›</button>' +
+    '</div>';
+}
 function funilPega(ev, id) {
   funilArrastando = id;
   try { ev.dataTransfer.setData('text/plain', id); } catch (e) {}
