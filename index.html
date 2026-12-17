@@ -2152,6 +2152,16 @@ window.PARCEIROS_DATA = { "pitch_por_tipo": {
   .kanban-card .kc-tel { font-size:11.5px; color:var(--text2); margin-top:3px;
                          font-variant-numeric:tabular-nums; letter-spacing:.2px; }
   .kanban-card .kc-sem { opacity:.55; font-style:italic; }
+  .bloco-origem { border:1px solid var(--borda); border-radius:10px; padding:12px 14px;
+                  margin:0 0 14px; background:var(--bg2); }
+  .bloco-origem .bo-t { font-size:11px; font-weight:800; letter-spacing:.6px;
+                        text-transform:uppercase; color:var(--text2); margin-bottom:10px; }
+  .bloco-origem .bo-l { display:grid; grid-template-columns:150px 1fr; gap:4px 14px;
+                        font-size:12.5px; padding:3px 0; align-items:start; }
+  .bloco-origem .bo-k { color:var(--text2); }
+  .bloco-origem .bo-v { color:var(--text); font-weight:600; word-break:break-word; }
+  @media (max-width:640px) { .bloco-origem .bo-l { grid-template-columns:1fr; gap:0; }
+                             .bloco-origem .bo-k { font-size:11px; } }
   .kanban-card .kc-pe { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:7px; }
   .kc-org { font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px;
     background:var(--surface2); color:var(--text2); }
@@ -3528,6 +3538,7 @@ ALTER TABLE repositorio ADD COLUMN IF NOT EXISTS arquivo_nome text;
     <!-- TAB: PERFIL -->
     <div id="tabPerfil">
       <div id="championWarn" class="champion-warn" style="display:none"></div>
+      <div id="blocoOrigem" class="bloco-origem" style="display:none"></div>
       <div class="score-detail-row" id="scoreDetailRow"></div>
       <div class="modal-grid">
         <div class="form-group">
@@ -4209,6 +4220,59 @@ function calcScore(l) {
   // Bônus: tem LinkedIn para abordar quando não há email
   if (l.linkedin_empresa && !l.email) s += 8;
   return Math.min(100, Math.max(0, Math.round(s)));
+}
+
+/* Tudo que o Meta manda sobre o lead fica em duas colunas de texto: `notas`,
+   com a procedência, e `sinais`, com as respostas do formulário. Dava para ler,
+   mas só como parágrafo corrido. Aqui isso vira linha a linha, com rótulo. */
+function pintaOrigem(l) {
+  const el = document.getElementById('blocoOrigem');
+  if (!el) return;
+  const nota = String((l && l.notas) || '');
+  const veioDoMeta = /Meta Lead Ads/i.test(nota);
+  const veioDoSite = /formulário do site/i.test(nota);
+  if (!veioDoMeta && !veioDoSite) { el.style.display = 'none'; el.innerHTML = ''; return; }
+
+  const pega = re => { const m = nota.match(re); return m ? m[1].trim() : ''; };
+  const linhas = [];
+  const poe = (k, v) => { if (v) linhas.push([k, v]); };
+
+  if (veioDoMeta) {
+    /* Campanha, anúncio e leadgen_id continuam gravados na observação; aqui
+       ficam só as linhas que mudam como abordar a pessoa. */
+    poe('Veio de', /\(Instagram\)/.test(nota) ? 'Anúncio no Instagram' : 'Anúncio no Facebook');
+    poe('Chegou em', pega(/em (\d{2}\/\d{2}\/\d{4}[^·\n]*)/));
+    const form = pega(/formulário: ([^·\n]+)/);
+    if (form) {
+      /* O nome do formulário diz o caminho que a pessoa seguiu depois de
+         enviar. É o que explica não achar ninguém no WhatsApp. */
+      poe('Depois de enviar', /whats/i.test(form)
+        ? 'foi levado ao WhatsApp'
+        : 'foi levado ao site — não abre conversa no WhatsApp');
+    }
+  } else {
+    poe('Origem', 'Formulário do site');
+    poe('Chegou em', pega(/em (\d{2}\/\d{2}\/\d{4}[^·\n]*)/));
+    poe('Página', pega(/página: ([^·\n]+)/));
+  }
+
+  /* As respostas do formulário vêm separadas por " · " em `sinais`. */
+  if (String((l && l.sinais) || '').trim()) linhas.push(['—RESPOSTAS—','']);
+  String((l && l.sinais) || '').split(' · ').forEach(parte => {
+    const t = parte.trim(); if (!t) return;
+    const i = t.indexOf(':');
+    if (i > 0) poe(t.slice(0, i).trim(), t.slice(i + 1).trim());
+    else poe('Respondeu', t);
+  });
+
+  if (!linhas.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  el.innerHTML = '<div class="bo-t">' + (veioDoMeta ? 'Como chegou' : 'Veio do site') + '</div>' +
+    linhas.map(([k, v]) => k === '—RESPOSTAS—'
+      ? '<div class="bo-t" style="margin:12px 0 8px">O que respondeu no formulário</div>'
+      : '<div class="bo-l"><div class="bo-k">' + esc(k) +
+        '</div><div class="bo-v">' + esc(v) + '</div></div>').join('');
+  el.style.display = 'block';
 }
 
 // Selos de intenção (captação assertiva) — vêm do campo `sinais` preenchido pelo robô
@@ -5632,6 +5696,8 @@ function openDetail(id) {
     <span class="score-detail-pill"><svg class="ic"><use href="#i-pin"/></svg> ${l.cidade || '?'}</span>
     ${ownerControlHTML(l)}
   `;
+
+  pintaOrigem(l);
 
   // Champion detection: múltiplos contatos na mesma empresa
   const mesmaEmpresa = leads.filter(x => x.empresa === l.empresa && x.id !== l.id);
