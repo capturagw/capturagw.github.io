@@ -3072,8 +3072,11 @@ header .header-right{ margin-left:0 !important; }
           <div class="camp-bloco-t">2 · Quando</div>
           <div id="campBlocoQuando">
             <label class="form-label" for="campQuando">Data e hora do primeiro envio</label>
-            <input class="form-input" id="campQuando" type="datetime-local">
-            <div class="camp-dica">O servidor confere a fila a cada 10 minutos, então o disparo começa até 10 minutos depois da hora marcada.</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input class="form-input" id="campQuando" type="datetime-local" style="flex:1;min-width:0">
+              <button type="button" class="btn-sec" id="campAgora" onclick="campPoeAgora()" style="flex:0 0 auto;white-space:nowrap">Agora</button>
+            </div>
+            <div class="camp-dica">Horário de Brasília. O servidor confere a fila a cada 3 minutos, então o disparo começa em até 3 minutos depois da hora marcada.</div>
           </div>
           <div class="camp-dica" id="campQuandoContinua" style="display:none"></div>
 
@@ -11351,7 +11354,7 @@ function calLog(p, tipo) {
    ║                                                                          ║
    ║  Fluxo: a tela resolve os destinatários (aqui, onde já estão os leads    ║
    ║  carregados), grava uma linha por pessoa e por passo em campanha_envios, ║
-   ║  e o pg_cron chama a função a cada 10 minutos para mandar o que venceu.  ║
+   ║  e o pg_cron chama a função a cada 3 minutos para mandar o que venceu.   ║
    ╚══════════════════════════════════════════════════════════════════════════╝ */
 
 let CAMPANHAS = [];
@@ -11707,11 +11710,37 @@ function campRenderKpis() {
     '<div class="kpi-card"><div class="kpi-num">' + erros + '</div><div class="kpi-label">Com erro</div></div>';
 }
 
+/* O relogio deste Mac marca a hora certa mas reporta o fuso errado (CST, -6).
+   Com isso, 'enviar as 9h40' virava 15h40 em UTC -- tres horas depois -- e o
+   e-mail ficava parado na fila sem erro nenhum. A operacao e em Brasilia e o
+   Brasil nao tem mais horario de verao, entao o app le e escreve sempre em
+   -03:00 fixo, sem perguntar o fuso ao sistema. */
+const FUSO_BR = '-03:00';
+const TZ_BR = 'America/Sao_Paulo';
+
+/* "2026-12-17T09:41" digitado na tela e hora de Brasilia, nao do sistema. */
+function inputParaISO(valor) {
+  if (!valor) return null;
+  const v = (valor.length === 16 ? valor + ':00' : valor) + FUSO_BR;
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/* Agora em Brasilia, no formato que o datetime-local aceita. 'sv-SE' entrega
+   "2026-12-17 09:41", que so precisa trocar o espaco por T. */
+function agoraBrInput(minutosAdiante) {
+  const d = new Date(Date.now() + (minutosAdiante || 0) * 60000);
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: TZ_BR, year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    hour12: false }).format(d).replace(' ', 'T');
+}
+
 const campDataRot = v => {
   if (!v) return '—';
   const d = new Date(v);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' +
-         d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('pt-BR', { timeZone: TZ_BR, day: '2-digit', month: '2-digit' }) + ' · ' +
+         d.toLocaleTimeString('pt-BR', { timeZone: TZ_BR, hour: '2-digit', minute: '2-digit' });
 };
 
 function campRenderTabela() {
@@ -11778,12 +11807,9 @@ function campNova() {
   v('campCarencia').value = 0;
   v('campEdTitulo').textContent = 'Nova campanha';
 
-  /* Padrão: amanhã às 9h. Hora redonda de manhã é quando e-mail B2B é lido,
-     e deixar em branco só faz a pessoa ter que preencher sempre. */
-  const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
-  const p = n => String(n).padStart(2, '0');
-  v('campQuando').value = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-                          'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  /* Padrão: amanhã às 9h de Brasília. Hora redonda de manhã é quando e-mail
+     B2B é lido, e deixar em branco só faz a pessoa ter que preencher sempre. */
+  v('campQuando').value = agoraBrInput(24 * 60).slice(0, 10) + 'T09:00';
 
   campPassos = [];
   campRenderPassos();
@@ -12036,15 +12062,24 @@ function campPoeRitmo(valor) {
   showToast('O ritmo salvo era ' + alvo + ' por hora, que não é mais uma opção — ficou ' + perto);
 }
 
+/* "Agora": um minuto a frente, para a proxima rodada do servidor pegar.
+   Fica em Brasilia, nao no fuso do computador. */
+function campPoeAgora() {
+  const e = document.getElementById('campQuando');
+  if (!e) return;
+  e.value = agoraBrInput(1);
+  showToast('Marcado para agora — sai em até 3 minutos');
+}
+
 /* ISO da nuvem para o formato do input datetime-local, no fuso de quem olha.
    O banco guarda em UTC; passar o ISO cru faria a campanha andar três horas. */
 function campParaInput(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return '';
-  const p = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
-         'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: TZ_BR, year: 'numeric',
+    month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    hour12: false }).format(d).replace(' ', 'T');
 }
 
 /* Campanha com fila montada não pode ter o público mexido: a fila já existe
@@ -12178,7 +12213,7 @@ function campMudaModo() {
     : 'A lista é montada agora e não muda mais. Lead que entrar depois não recebe.');
 
   texto('campQuandoContinua', cont
-    ? 'Campanha contínua não tem data de disparo. Ela liga agora e fica valendo; o servidor confere a cada 10 minutos ' +
+    ? 'Campanha contínua não tem data de disparo. Ela liga agora e fica valendo; o servidor confere a cada 3 minutos ' +
       'se algum lead novo venceu um passo da cadência. Para parar, pause a campanha.'
     : '');
 
@@ -12262,7 +12297,7 @@ async function campGravar(estado) {
     filtro_status: d.filtro_status, lista_colada: d.lista_colada,
     remetente_nome: d.remetente_nome, remetente_email: d.remetente_email,
     responder_para: d.responder_para, por_hora: d.por_hora, estado: estado,
-    agendada_para: d.quando ? new Date(d.quando).toISOString() : null,
+    agendada_para: inputParaISO(d.quando),
     criado_por: meuId() || null, atualizado_em: new Date().toISOString(),
     modo: d.modo || 'unica', ancora: 'data_adicao',
     ritmo_passos: d.ritmo_passos || 'entrada',
@@ -12392,7 +12427,7 @@ async function campAgendar() {
   if (!campValida(d, true)) return;
 
   /* Contínua não monta fila aqui: ela só liga. Quem monta é a varredura do
-     servidor, a cada 10 minutos, conforme cada lead vence um passo. Montar
+     servidor, a cada 3 minutos, conforme cada lead vence um passo. Montar
      agora seria voltar a ser uma lista — e despejaria a cadência inteira na
      cara de quem já está na base. */
   if (d.modo === 'continua') return campLigarContinua(d);
@@ -12400,7 +12435,7 @@ async function campAgendar() {
   const pessoas = campDestinatarios(campF).lista;
   if (!pessoas.length) { showToast('Nenhum e-mail válido nesta seleção'); return; }
 
-  const quando = new Date(d.quando);
+  const quando = new Date(inputParaISO(d.quando));
   if (isNaN(quando.getTime())) { showToast('Data inválida'); return; }
 
   const totalEmails = pessoas.length * (1 + campPassos.length);
@@ -12409,7 +12444,7 @@ async function campAgendar() {
     'Agendar o disparo?\n\n' +
     pessoas.length + ' destinatários\n' +
     (1 + campPassos.length) + ' e-mail(s) por pessoa = ' + totalEmails + ' envios\n' +
-    'Começa em ' + quando.toLocaleString('pt-BR') + '\n' +
+    'Começa em ' + quando.toLocaleString('pt-BR', { timeZone: TZ_BR }) + '\n' +
     'No ritmo de ' + d.por_hora + ' por hora, leva cerca de ' + horas + ' hora(s).\n\n' +
     'Depois de agendada, a campanha só para se você pausar.');
   if (!ok) return;
@@ -12461,7 +12496,7 @@ async function campEnviarTeste() {
   const idTeste = r.id + '_teste_' + Date.now();
   /* O disparo compara com a hora do servidor. Um Mac com fuso errado manda a
      hora 3h adiantada e o teste ficava 3h parado na fila; no passado, ele
-     sai na próxima rodada (de 10 em 10 min), seja qual for o relógio daqui. */
+     sai na próxima rodada (de 3 em 3 min), seja qual for o relógio daqui. */
   const jaVencido = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
   await sb.from('campanhas').upsert({
     id: idTeste, nome: '[teste] ' + d.nome, assunto: d.assunto, corpo: d.corpo,
@@ -12474,7 +12509,7 @@ async function campEnviarTeste() {
     nome: meuNome(), empresa: 'Flex ON', origem_tabela: 'teste',
     agendado_para: jaVencido, estado: 'fila',
   }, { onConflict: 'campanha_id,passo,email' });
-  showToast('Teste na fila — chega em até 10 minutos');
+  showToast('Teste na fila — chega em até 3 minutos');
 }
 
 /* ── detalhe ────────────────────────────────────────────────────────────── */
@@ -12526,7 +12561,7 @@ async function campPintaRegra(c) {
             cal ? campDataRot(p.data_fixa) : porDia(p.dias_apos || 0),
             p.assunto, p.ordem)).join('') +
       '</div>' +
-      '<div class="camp-dica">O servidor confere a cada 10 minutos. Para parar sem perder o histórico, use Pausar.</div>' +
+      '<div class="camp-dica">O servidor confere a cada 3 minutos. Para parar sem perder o histórico, use Pausar.</div>' +
     '</div>';
 }
 
