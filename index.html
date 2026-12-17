@@ -12455,7 +12455,13 @@ async function campEnviarTeste() {
 
   const r = await campGravar('pausada');   /* pausada: o disparo não pega */
   if (!r) return;
-  const idTeste = r.id + '_teste';
+  /* Um registro por teste. Com o id fixo `<campanha>_teste`, cada teste novo
+     gravava por cima do anterior e o de ontem sumia da lista (17/12/2026). */
+  const idTeste = r.id + '_teste_' + Date.now();
+  /* O disparo compara com a hora do servidor. Um Mac com fuso errado manda a
+     hora 3h adiantada e o teste ficava 3h parado na fila; no passado, ele
+     sai na próxima rodada (de 10 em 10 min), seja qual for o relógio daqui. */
+  const jaVencido = new Date(Date.now() - 12 * 3600 * 1000).toISOString();
   await sb.from('campanhas').upsert({
     id: idTeste, nome: '[teste] ' + d.nome, assunto: d.assunto, corpo: d.corpo,
     publico: 'colada', remetente_nome: d.remetente_nome, remetente_email: d.remetente_email,
@@ -12465,7 +12471,7 @@ async function campEnviarTeste() {
   await sb.from('campanha_envios').upsert({
     campanha_id: idTeste, passo: 1, email: String(para).trim().toLowerCase(),
     nome: meuNome(), empresa: 'Flex ON', origem_tabela: 'teste',
-    agendado_para: new Date().toISOString(), estado: 'fila',
+    agendado_para: jaVencido, estado: 'fila',
   }, { onConflict: 'campanha_id,passo,email' });
   showToast('Teste na fila — chega em até 10 minutos');
 }
