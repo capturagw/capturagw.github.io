@@ -1370,6 +1370,8 @@
      Antes ele ocupava a largura toda abaixo, e a metade direita das metas
      ficava vazia. Dias compactos, sem aspect-ratio, para caber ao lado. */
   #appview-hoje .cover-grid { padding: 0; margin-bottom: 16px; align-items: start; }
+  /* Sem o subtítulo (tirado a pedido em 17/12/2026), o título precisa do respiro que ele dava. */
+  #appview-hoje .section-title { margin-bottom: 14px; }
   #appview-hoje .cal-day { aspect-ratio: auto; min-height: 50px; }
   #appview-hoje #calResumoCard .cal-legend { gap: 6px 12px; }
   .kanban-pag { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 4px 2px; font-size: 11.5px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
@@ -2576,7 +2578,6 @@ header .header-right{ margin-left:0 !important; }
 <div class="app-view" id="appview-hoje">
   <div class="parceiros-wrap">
     <div class="section-title"><svg class="ic"><use href="#i-cal"/></svg> Meu ambiente</div>
-    <div class="section-sub" id="hojeSub">Suas metas, seu mês e os toques de cadência vencendo. Faça de cima para baixo — nenhum lead fica para trás.</div>
 <div class="cover-grid">
   <div class="cover-card" id="metasCard">
     <div class="cover-hd">
